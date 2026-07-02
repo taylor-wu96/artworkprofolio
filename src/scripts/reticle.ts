@@ -41,8 +41,9 @@ export function init() {
       el.style.transform =
         'translate3d(' + (r.left - pad) + 'px,' + (r.top - pad) + 'px,0)';
     } else {
-      pos.x += (target.x - pos.x) * 0.25;
-      pos.y += (target.y - pos.y) * 0.25;
+      // B2（ROADMAP-v7）：更重的阻尼＝更慢、更沉思的跟隨（Turrell）。原 0.25→0.16。
+      pos.x += (target.x - pos.x) * 0.16;
+      pos.y += (target.y - pos.y) * 0.16;
       if (el.style.width !== '26px') {
         el.style.width = '26px';
         el.style.height = '26px';

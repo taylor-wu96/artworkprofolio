@@ -115,6 +115,11 @@ const fmtDate = (d) =>
     /* 編框與灰底已移除（creator 回饋 2026-06-30）：影像直接 bleed 進暗房，
        不再是浮在灰色塊上的幻燈片。載入前的佔位底交給 Plate 自身的 --plate-bg。 */
     background: transparent;
+    /* B3 影像觸覺回應（ROADMAP-v7）：hover 顯影式微升，非網頁放大。 */
+    transition: filter var(--dur) var(--ease);
+  }
+  .cs-cell:hover .cs-frame {
+    filter: brightness(1.05) contrast(1.02);
   }
   /* 把 Plate 的自然比例框約束成統一 3:2 cover——印樣需要規整的格。
      覆寫 Plate 內聯的 aspect-ratio（故用 !important，範圍鎖在印樣格內）。 */

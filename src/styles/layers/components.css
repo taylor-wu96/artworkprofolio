@@ -123,7 +123,14 @@
   .entry__img {
     width: 100%;
     /* 影像不裁切：自然比例。緩慢、沉思的揭示。 */
-    transition: opacity var(--dur-slow) var(--ease);
+    transition: opacity var(--dur-slow) var(--ease), filter var(--dur) var(--ease);
+  }
+
+  /* B3 影像觸覺回應（ROADMAP-v7）：hover 時影像如相紙在顯影盤裡再顯一分——
+     極輕的亮度/對比微升，不是網頁式放大縮放（那是「網頁的」；顯影是「暗房的」）。
+     與 hover 標題轉綠、桌機準星收框同一個「被凝視/被拾起」的瞬間。 */
+  .entry__plate:hover .entry__img {
+    filter: brightness(1.05) contrast(1.02);
   }
 
   .entry__title {
