@@ -32,6 +32,11 @@ const FONT_SIZE_BARE = /font-size\s*:\s*(?![^;{]*var\()[^;{]*\b\d*\.?\d+(rem|px)
 // 應收斂到 --rhythm-a/b/c 三檔。橫向（-inline/-left/-right）不掃；scroll-margin 不掃。
 const VERT_SPACE_VH =
   /(?:^|[^-\w])(margin|padding)(-top|-bottom|-block(?:-start|-end)?)?\s*:[^;{]*\d(\.\d+)?vh\b/;
+// L11 三把尺（v9）：行距/字距/字重的裸值＝尺外之值。
+// line-height 例外：0 與 1（功能性歸零，如 sidenote mark／mono 大編號）。
+const LEADING_BARE = /line-height\s*:\s*(?!var\()(?!0[;\s])(?!1[;\s])[\d.]+\s*;/;
+const TRACKING_BARE = /letter-spacing\s*:\s*(?!var\()(?!normal)[-\d.]+em\s*;/;
+const WEIGHT_BARE = /font-weight\s*:\s*[1-9]00\s*;/;
 
 function listFiles(patterns) {
   const out = [];
@@ -77,6 +82,18 @@ for (const file of cssFiles) {
         log('WARN', file, i + 1, `垂直間距手寫 vh——應走 --rhythm-a/b/c（L4・DESIGN §十一）：${ln.trim()}`);
         warns++;
       }
+      if (LEADING_BARE.test(ln)) {
+        log('WARN', file, i + 1, `裸行距——應走行距尺（L11・DESIGN §十一）：${ln.trim()}`);
+        warns++;
+      }
+      if (TRACKING_BARE.test(ln)) {
+        log('WARN', file, i + 1, `裸字距——應走字距尺（L11・DESIGN §十一）：${ln.trim()}`);
+        warns++;
+      }
+      if (WEIGHT_BARE.test(ln)) {
+        log('WARN', file, i + 1, `裸字重——應走字重梯（L11・DESIGN §十一）：${ln.trim()}`);
+        warns++;
+      }
     }
   });
 }
@@ -103,6 +120,18 @@ for (const file of astroFiles) {
       }
       if (VERT_SPACE_VH.test(ln)) {
         log('WARN', file, i + 1, `垂直間距手寫 vh——應走 --rhythm-a/b/c（L4・DESIGN §十一）：${ln.trim()}`);
+        warns++;
+      }
+      if (LEADING_BARE.test(ln)) {
+        log('WARN', file, i + 1, `裸行距——應走行距尺（L11・DESIGN §十一）：${ln.trim()}`);
+        warns++;
+      }
+      if (TRACKING_BARE.test(ln)) {
+        log('WARN', file, i + 1, `裸字距——應走字距尺（L11・DESIGN §十一）：${ln.trim()}`);
+        warns++;
+      }
+      if (WEIGHT_BARE.test(ln)) {
+        log('WARN', file, i + 1, `裸字重——應走字重梯（L11・DESIGN §十一）：${ln.trim()}`);
         warns++;
       }
     }

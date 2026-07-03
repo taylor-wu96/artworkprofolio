@@ -13,7 +13,7 @@
     grid-column: 1 / -1;
     padding-block: var(--rhythm-b) 0.8rem;
     font-size: var(--step-1);
-    font-weight: 500;
+    font-weight: var(--fw-medium);
     color: var(--text-muted);
     border-top: 1px solid var(--line);
   }
@@ -52,7 +52,7 @@
   .entry__num {
     font-variant-numeric: tabular-nums;
     font-size: var(--step--2);
-    letter-spacing: 0.14em;
+    letter-spacing: var(--track-label);
     color: var(--text-dim);
   }
 
@@ -61,7 +61,7 @@
   .entry__wip {
     font-variant-numeric: tabular-nums;
     font-size: var(--step--2);
-    letter-spacing: 0.14em;
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--accent);
   }
@@ -93,7 +93,7 @@
   /* 互動作品標記：等寬 dim，克制——「最新/進行中」的綠已足夠，此處不再加綠。 */
   .entry__live {
     font-family: var(--font-mono);
-    letter-spacing: 0.1em;
+    letter-spacing: var(--track-ui);
     color: var(--text-muted);
   }
 
@@ -106,14 +106,14 @@
   .entry__themes span,
   .entry__themes a {
     font-size: var(--step--2);
-    letter-spacing: 0.06em;
+    letter-spacing: var(--track-ui);
     text-transform: uppercase;
     color: var(--text-dim);
   }
 
   /* 主題＝可橫向跳轉的 facet：hover 觸碰的生機（DESIGN §4.1 白名單）。 */
   .entry__themes a {
-    transition: color var(--dur-fast) var(--ease);
+    transition: color var(--dur) var(--ease);
   }
 
   .entry__themes a:hover {
@@ -159,7 +159,7 @@
     justify-content: center;
     color: var(--text-dim);
     font-size: var(--step--2);
-    letter-spacing: 0.14em;
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
   }
 
@@ -259,12 +259,12 @@
   .series-link__n {
     font-size: var(--step-1);
     color: var(--text);
-    letter-spacing: 0.04em;
+    letter-spacing: var(--track-hair);
   }
 
   .series-link__count {
     font-size: var(--step--2);
-    letter-spacing: 0.12em;
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--text-dim);
   }
@@ -273,7 +273,7 @@
     font-size: var(--title-work);
     font-weight: var(--fw-regular);
     /* 暗房展覽輕量 */
-    letter-spacing: -0.01em;
+    letter-spacing: var(--title-tracking);
     color: var(--text);
     transition: color var(--dur) var(--ease);
   }
@@ -288,7 +288,7 @@
     margin-top: 0.4rem;
     max-width: var(--measure);
     font-size: var(--step--1);
-    line-height: 1.7;
+    line-height: var(--leading-caption);
     color: var(--text-dim);
   }
 
@@ -305,7 +305,7 @@
     border: 1px solid var(--line);
     color: var(--text-dim);
     font-size: var(--step--2);
-    letter-spacing: 0.14em;
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
   }
 
@@ -347,7 +347,7 @@
     /* 英數→Helvetica，中文→黑體 Noto Sans TC（creator 回饋 2026-07-01） */
     font-size: var(--title-work);
     /* A1：作品內頁題名統一尺度（原 clamp(1.6,3vw,2.1)→token） */
-    font-weight: 300;
+    font-weight: var(--fw-light);
     line-height: var(--title-lead);
     letter-spacing: var(--title-tracking);
   }
@@ -359,7 +359,7 @@
     flex-wrap: wrap;
     gap: 1rem;
     font-size: var(--step--1);
-    letter-spacing: 0.06em;
+    letter-spacing: var(--track-ui);
     text-transform: uppercase;
     color: var(--text-dim);
   }
@@ -388,7 +388,7 @@
     max-width: var(--measure);
     font-family: var(--font-read);
     font-size: var(--read-size);
-    line-height: 1.8;
+    line-height: var(--leading-read);
     /* 中文舒適行高 */
     color: var(--text-body);
     /* 亮房實墨／暗房軟白（DESIGN §6 閱讀對比）*/
@@ -416,9 +416,9 @@
     margin-top: 0.7rem;
     font-family: var(--font-ui);
     font-size: var(--step--1);
-    letter-spacing: 0.04em;
+    letter-spacing: var(--track-hair);
     color: var(--text-dim);
-    line-height: 1.5;
+    line-height: var(--leading-ui);
   }
 
   /* 標題用無襯線，在宋體內文中製造「呼吸點」與節奏對比。 */
@@ -428,7 +428,7 @@
     font-weight: var(--fw-semibold);
     /* 段落頭半粗：長文裡清晰可掃描 */
     color: var(--text);
-    letter-spacing: -0.005em;
+    letter-spacing: var(--title-tracking);
   }
 
   /* 閱讀室內部錨點（L5 read 例外准用 --step-1）：h2 明確錨、h3 與內文同尺寸
@@ -448,8 +448,8 @@
   .prose a {
     color: var(--text);
     border-bottom: 1px solid var(--accent);
-    transition: color var(--dur-fast) var(--ease),
-      border-color var(--dur-fast) var(--ease);
+    transition: color var(--dur) var(--ease),
+      border-color var(--dur) var(--ease);
   }
 
   .prose a:hover {
@@ -464,7 +464,7 @@
     padding-left: 1.4rem;
     border-left: 2px solid var(--text);
     font-size: var(--step-1);
-    line-height: 1.7;
+    line-height: var(--leading-caption);
     color: var(--text);
   }
 
@@ -505,9 +505,9 @@
   .sidenote__body {
     font-family: var(--font-ui);
     font-size: var(--step--1);
-    line-height: 1.5;
+    line-height: var(--leading-ui);
     color: var(--text-dim);
-    letter-spacing: 0.01em;
+    letter-spacing: var(--track-hair);
   }
 
   .sidenote__body::before {
@@ -552,7 +552,7 @@
     margin-top: 0.7rem;
     font-size: var(--step--1);
     color: var(--text-dim);
-    letter-spacing: 0.04em;
+    letter-spacing: var(--track-hair);
   }
 
   /* ---- 空狀態（檔案尚未建立）----------------------------------------- */
@@ -577,7 +577,7 @@
     justify-content: space-between;
     gap: 1rem;
     font-size: var(--step--2);
-    letter-spacing: 0.1em;
+    letter-spacing: var(--track-ui);
     text-transform: uppercase;
     color: var(--text-dim);
   }
@@ -633,7 +633,7 @@
     font-size: var(--step-2);
     /* 編輯級大編號（收斂至 step-2 = 1.5625rem） */
     color: var(--text);
-    letter-spacing: 0.02em;
+    letter-spacing: var(--track-hair);
   }
 
   .gallery-item__total {
@@ -643,9 +643,9 @@
 
   .gallery-caption {
     font-size: var(--step--1);
-    letter-spacing: 0.02em;
+    letter-spacing: var(--track-hair);
     color: var(--text-dim);
-    line-height: 1.7;
+    line-height: var(--leading-caption);
     max-width: var(--measure);
   }
 
@@ -779,7 +779,7 @@
     border: 1px solid var(--line);
     color: var(--text-dim);
     font-size: var(--step--2);
-    letter-spacing: 0.14em;
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
   }
 
@@ -796,7 +796,7 @@
     font-size: var(--step-0);
     /* ui 檔（L5）：索引圖說不與立面大標競爭 */
     font-weight: var(--fw-regular);
-    line-height: 1.4;
+    line-height: var(--leading-ui);
     letter-spacing: var(--title-tracking);
     color: var(--text);
     transition: color var(--dur) var(--ease);
@@ -811,7 +811,7 @@
     font-variant-numeric: tabular-nums;
     font-size: var(--step--2);
     /* micro 檔（L5） */
-    letter-spacing: 0.08em;
+    letter-spacing: var(--track-ui);
     color: var(--text-dim);
   }
 
@@ -860,4 +860,21 @@
       grid-template-columns: repeat(3, 1fr);
     }
   }
+
+  /* ---- C3 互動微節奏（v9）：hover 進快出慢（顯影液的殘留）----------------
+     與 layout 層同一物理：進 0.4s／出 0.6s。施於核心觀看面：圖錄題名轉綠、
+     B3 顯影微升、主題 facet、內文連結、檔案動線。reduced-motion 全域歸零。 */
+  .entry__plate:hover .entry__title,
+  .entry__plate:hover .entry__img,
+  .entry__themes a:hover,
+  .prose a:hover,
+  .gallery-cell:hover .gallery-cell__frame,
+  .gallery-cell:hover .gallery-cell__title,
+  .post-nav__step:hover,
+  .post-nav__step:hover .post-nav__name,
+  .post-nav__step:hover .post-nav__arrow,
+  .post-nav__item a:hover .post-nav__rtitle {
+    transition-duration: var(--dur-fast);
+  }
+
 }

@@ -123,7 +123,7 @@ const thumb = (img) => urlFor(img).width(640).height(480).fit('crop').url();
   }
   .sketch-engine {
     font-family: var(--font-mono);
-    letter-spacing: 0.08em;
+    letter-spacing: var(--track-ui);
     color: var(--accent); /* 引擎＝這台機器「活著」的訊號（合法綠） */
   }
   /* 作品舞台：全幅、暗場、沉入式。Sketch 外層 .plate 等同 .sketch（子元件）→ :global。 */
@@ -139,7 +139,7 @@ const thumb = (img) => urlFor(img).width(640).height(480).fit('crop').url();
     flex-wrap: wrap;
     gap: 1.2rem;
     font-size: var(--step--2);
-    letter-spacing: 0.04em;
+    letter-spacing: var(--track-hair);
     color: var(--text-dim);
   }
   .work__capture span {

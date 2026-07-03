@@ -5,14 +5,20 @@
   :root {
     /* ---- 原色：亮房灰階（中性、肉眼近乎無暖）------------------------------ */
     --paper: #f4f4f2;
-    --ink: #0f0f0ecd;
-    /* 墨濃度＝同色透明度層級，不算新色 */
+    /* 墨＝實色軟炭（L10・v9）：紙上的墨，不是螢幕的 #000。原值 #0f0f0ecd 帶
+       alpha cd（80%）→ 合成後主文字實為 #3c3c3b 中灰、且依底色漂移——禁止 alpha
+       原色。#1a1a18 對紙對比 ≈14:1（Marian Goodman 級炭黑），墨階由 color-mix 推導。 */
+    --ink: #1a1a18;
     --ink-70: color-mix(in oklab, var(--ink) 70%, var(--paper));
     --ink-45: color-mix(in oklab, var(--ink) 45%, var(--paper));
     --ink-15: color-mix(in oklab, var(--ink) 15%, var(--paper));
 
     /* ---- 原色：暗房（圖錄・作品・3D）＋平行墨階 ------------------------- */
-    --gallery: #101110;
+    /* 一種黑（L10・v9）：全館唯一的黑。放映層／3D 光場／跨房 veil／顯影遮罩
+       全部由此推導——不再有第二種色溫的黑（原 #101110 冷綠黑與硬編碼 #0c0c0b
+       暖黑並存＝暗色調不協調的物理來源）。#0c0c0b＝DESIGN §4.1 原案、更深
+       （Todd Hido 的黑要沉得住）。諧波鎖定點：Hero3D.jsx、Base.astro theme-color。 */
+    --gallery: #0c0c0b;
     --gallery-ink: #ececea;
     --g-ink-70: color-mix(in oklab, var(--gallery-ink) 70%, var(--gallery));
     --g-ink-45: color-mix(in oklab, var(--gallery-ink) 45%, var(--gallery));
@@ -81,6 +87,30 @@
     --read-size: 1.12rem;
     /* ≈19px，亮房長文基準 */
 
+    /* ---- 地基 ②‴：三把尺（L11・v9）——行距／字距／字重只准取檔 ──────────────
+     行距是字的呼吸：15 種手寫值收斂為 5 檔（CJK 需比拉丁鬆，display 1.15 是
+     漢字大標的安全下限）。字距 18 種收斂 5 檔＋0；CJK 禁負字距。字重 4 檔。 */
+    --leading-display: 1.15;
+    /* 大標（hero／立面） */
+    --leading-title: 1.3;
+    /* 題名／標頭 */
+    --leading-ui: 1.55;
+    /* 介面／小字塊 */
+    --leading-caption: 1.7;
+    /* 圖說／旁註／引文 */
+    --leading-read: 1.85;
+    /* 長文（宋體） */
+    --track-hair: 0.04em;
+    /* 髮絲字距：內文級微開 */
+    --track-ui: 0.08em;
+    /* 介面字距 */
+    --track-label: 0.14em;
+    /* 標籤／uppercase 小字 */
+    --track-wide: 0.24em;
+    /* 編目號／最寬的儀式性字距 */
+    --fw-light: 300;
+    /* 暗房展示大標（黑體輕量） */
+
     /* ---- 地基 ②′：標題尺度（A1・v7 一致性）─────────────────────────────
      把散落七處的標題尺度（區段 1.7–2.3／作品 1.6–2.1／壓圖 1.55–2.4／散文 1.6–2.2／
      about 1.8–2.8／圖錄條目 1.5625…）收成**兩檔確定值**——一個有把握的字級，比七個
@@ -93,7 +123,8 @@
     /* 標題字距：grotesque 混排折衷的統一值（拉丁略收、CJK 微開）。CJK 300 大字發虛，
        靠尺度與留白撐存在感、不靠粗細（DESIGN §4.2）。 */
     --title-tracking: 0.012em;
-    --title-lead: 1.18;
+    /* 題名行距併入行距尺（v9）：1.18 → 1.3——CJK 兩行題名在 1.18 偏擠。 */
+    --title-lead: var(--leading-title);
     /* hero 標題刻意不併入此系統——它疊在 3D 上、有 mix-blend，需獨立節制（見 C2）。 */
 
     /* ---- 地基 ②″：垂直節奏（L4 留白語意・ROADMAP-v8）─────────────────────
@@ -108,6 +139,8 @@
     --dur-fast: 0.4s;
     --dur: 0.6s;
     --dur-slow: 1.5s;
+    --dur-snap: 0.22s;
+    /* 儀器收框（reticle lock）專用的快門級時長 */
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     --ease: ease;
 

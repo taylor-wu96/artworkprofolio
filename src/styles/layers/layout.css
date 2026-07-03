@@ -44,9 +44,9 @@
 
   .brand {
     font-size: var(--step--1);
-    letter-spacing: 0.16em;
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
   }
 
   .nav {
@@ -56,7 +56,7 @@
 
   .nav a {
     font-size: var(--step--2);
-    letter-spacing: 0.14em;
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--text-dim);
     padding-bottom: 2px;
@@ -124,7 +124,7 @@
 
   .sound-toggle__label {
     font-size: var(--step--2);
-    letter-spacing: 0.14em;
+    letter-spacing: var(--track-label);
   }
 
   .sound-toggle__waves {
@@ -271,8 +271,8 @@
     font-size: var(--hero-title);
     font-weight: var(--fw-regular);
     /* hero 恆為暗房展覽：輕量大字 */
-    letter-spacing: -0.01em;
-    line-height: 1.04;
+    letter-spacing: var(--title-tracking);
+    line-height: var(--leading-display);
     mix-blend-mode: difference;
     /* 讓字隨光場明暗自適應，仍只用紙/墨 */
   }
@@ -290,7 +290,7 @@
     left: var(--margin);
     color: color-mix(in oklab, var(--paper) 60%, transparent);
     font-size: var(--step--2);
-    letter-spacing: 0.14em;
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
   }
 
@@ -319,7 +319,7 @@
   .hero__enter-label {
     font-family: var(--font-mono);
     font-size: var(--step--2);
-    letter-spacing: 0.2em;
+    letter-spacing: var(--track-wide);
     text-transform: uppercase;
   }
 
@@ -399,7 +399,7 @@
   /* 眉標：展牆左上角的編目號。極小、寬字距、最淡——只定位，不爭焦點。 */
   .section-head__label {
     grid-column: 1 / -1;
-    letter-spacing: 0.3em;
+    letter-spacing: var(--track-wide);
   }
 
   /* 題名：展牆題名的存在感——放大但維持暗房輕量（400），靠尺寸與字距而非粗細。
@@ -412,9 +412,9 @@
     /* 英數→Helvetica，中文→黑體 Noto Sans TC */
     font-size: var(--title-display);
     /* A1：立面大標統一尺度（原 clamp(1.7,3.2vw,2.3)→token） */
-    font-weight: 300;
+    font-weight: var(--fw-light);
     /* 精緻黑體：展示用輕量＋收字距＝當代美術館的冷靜（不靠粗細，靠尺寸與留白） */
-    line-height: 1.2;
+    line-height: var(--leading-title);
     letter-spacing: var(--title-tracking);
   }
 
@@ -425,7 +425,7 @@
     max-width: 32em;
     color: var(--text-muted);
     font-size: var(--step-0);
-    line-height: 1.7;
+    line-height: var(--leading-caption);
   }
 
   /* 三道門指路（G1）：作品·影像·系列彼此看得見，當前實墨、其餘最淡。明顯下沉成安靜的
@@ -438,13 +438,13 @@
     align-items: baseline;
     gap: clamp(1.1rem, 2vw, 1.5rem);
     font-size: var(--step--2);
-    letter-spacing: 0.2em;
+    letter-spacing: var(--track-wide);
     text-transform: uppercase;
   }
 
   .section-cross a {
     color: var(--text-dim);
-    transition: color var(--dur-fast) var(--ease);
+    transition: color var(--dur) var(--ease);
   }
 
   .section-cross a:hover {
@@ -456,4 +456,14 @@
     color: var(--text);
     /* 你在這裡：實墨、不可點 */
   }
+
+  /* ---- C3 互動微節奏（v9）：hover 進快出慢 ------------------------------
+     進場 --dur-fast（0.4s）＝觸碰的即時；出場 --dur（0.6s）＝手離開後餘溫
+     慢慢退，像顯影液的殘留。base transition 恆 --dur，:hover 降為 fast。
+     只施於觀看面（導覽/指路）；放映層控制鈕是快門儀器，維持即時不對稱化。 */
+  .nav a:hover,
+  .section-cross a:hover {
+    transition-duration: var(--dur-fast);
+  }
+
 }

@@ -82,6 +82,32 @@ test('影像集索引：兩階層文法（L1/L2/L3/L9）', async ({ page }) => {
   }
 });
 
+test('一種黑＋三把尺（L10/L11）', async ({ page }) => {
+  await page.goto('/gallery');
+  await settle(page);
+  const d = await page.evaluate(() => {
+    const cs = getComputedStyle(document.documentElement);
+    const negTracking: string[] = [];
+    document.querySelectorAll('body *').forEach((el) => {
+      if (!(el instanceof HTMLElement) || !el.offsetParent) return;
+      const ls = getComputedStyle(el).letterSpacing;
+      if (ls !== 'normal' && parseFloat(ls) < 0) negTracking.push(el.className || el.tagName);
+    });
+    return {
+      htmlBg: getComputedStyle(document.documentElement).backgroundColor,
+      galleryToken: cs.getPropertyValue('--gallery').trim(),
+      inkToken: cs.getPropertyValue('--ink').trim(),
+      negTracking: negTracking.slice(0, 5),
+    };
+  });
+  // L10 一種黑：暗房表面＝唯一的黑 token；墨＝實色（無 alpha 位）。
+  expect(d.galleryToken, 'L10：黑原色').toBe('#0c0c0b');
+  expect(d.htmlBg, 'L10：暗房表面渲染').toBe('rgb(12, 12, 11)');
+  expect(d.inkToken.length, 'L10：墨為 6 位實色（禁 alpha 原色）').toBeLessThanOrEqual(7);
+  // L11 三把尺：CJK 禁負字距。
+  expect(d.negTracking, 'L11：無負字距').toEqual([]);
+});
+
 test('字級消失：介面獨特字級 ≤6（L5）', async ({ page }) => {
   await page.goto('/gallery');
   await settle(page);

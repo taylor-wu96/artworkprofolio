@@ -270,6 +270,8 @@ export default function Hero3D() {
       // 在跨頁重掛後能取得穩定快照（光場凍結＝可比對）。
       frameloop={prefersReduced ? 'demand' : 'always'}
     >
+      {/* 一種黑（L10）：WebGL 讀不到 CSS 變數——#0c0c0b 與 tokens.css --gallery
+          諧波鎖定（同數字）。改黑＝兩處同改。 */}
       <color attach="background" args={['#0c0c0b']} />
       <fog attach="fog" args={['#0c0c0b', 4.5, 9]} />
       <LightField scroll={scroll} prefersReduced={prefersReduced} />

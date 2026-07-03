@@ -16,7 +16,7 @@
     font-family: var(--font-ui);
     /* 根字級＝rem 的錨：100% ≡ 瀏覽器預設 16px，且尊重使用者字級設定（無障礙）。 */
     font-size: 100%;
-    line-height: 1.55;
+    line-height: var(--leading-ui);
     -webkit-text-size-adjust: 100%;
     transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
   }
@@ -86,18 +86,18 @@
   /* ---- 排版尺度（中性、克制的字重）------------------------------------- */
   .label {
     font-size: var(--step--2);
-    letter-spacing: 0.14em;
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--text-dim);
-    font-weight: 500;
+    font-weight: var(--fw-medium);
   }
 
   .display {
     font-size: var(--display);
-    line-height: 1.05;
+    line-height: var(--leading-display);
     font-weight: var(--display-weight);
     /* 依房間：暗房輕量 / 亮房半粗 */
-    letter-spacing: -0.015em;
+    letter-spacing: var(--title-tracking);
   }
 
   /* ---- 12 欄網格 -------------------------------------------------------- */

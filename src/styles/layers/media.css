@@ -81,7 +81,8 @@
        影像的 1fr，長圖說因此把影像縮小／上移（手機最嚴重）。改為單層：舞台滿版、
        chrome 覆蓋於底（見下）。影像位置從此只由舞台留位決定，與圖說長度脫鉤。 */
     display: block;
-    background: color-mix(in oklab, #0c0c0b 97%, black);
+    background: color-mix(in oklab, var(--gallery) 97%, black);
+    /* 一種黑（L10）：放映層＝表面黑再沉 3%（投影的暗適應），仍由唯一原色推導。 */
     /* 觸控手勢由本元件接管（拖曳關閉／滑動翻頁）：關掉原生捲動與下拉刷新。 */
     touch-action: none;
     /* 關閉時：不可見、不攔截點擊 */
@@ -301,7 +302,7 @@
     color: var(--g-ink-70);
     font-family: var(--font-ui);
     font-size: var(--step--1);
-    letter-spacing: 0.12em;
+    letter-spacing: var(--track-label);
     cursor: pointer;
     transition: color var(--dur-fast) var(--ease);
   }
@@ -352,7 +353,7 @@
   .pjx__count {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.16em;
+    letter-spacing: var(--track-label);
     color: var(--g-ink-70);
     font-size: var(--step--2);
   }
@@ -369,7 +370,7 @@
   .pjx__exif {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.08em;
+    letter-spacing: var(--track-ui);
     font-size: var(--step--2);
     color: var(--g-ink-45);
   }
@@ -385,8 +386,8 @@
   .pjx__caption {
     color: var(--g-ink-45);
     font-size: var(--step--2);
-    letter-spacing: 0.04em;
-    line-height: 1.5;
+    letter-spacing: var(--track-hair);
+    line-height: var(--leading-ui);
     /* 圖說單行收斂（A1）：吸收剩餘寬、過長以省略號截斷，不再換行撐高 chrome。
        長篇論述交給「說明 / Statement」呼出面板（圖說是標牌，不是說明書）。 */
     flex: 1 1 12rem;
@@ -410,7 +411,7 @@
     border: none;
     font-family: var(--font-ui);
     font-size: var(--step--1);
-    letter-spacing: 0.12em;
+    letter-spacing: var(--track-label);
     color: var(--g-ink-45);
     cursor: pointer;
     transition: color var(--dur-fast) var(--ease);
@@ -449,8 +450,8 @@
     z-index: 4;
     padding: var(--rhythm-b) clamp(1.4rem, 5vw, 4rem) calc(var(--rhythm-b) + env(safe-area-inset-bottom, 0px));
     /* background: linear-gradient(to top,
-        color-mix(in oklab, #0c0c0b 92%, transparent) 0%,
-        color-mix(in oklab, #0c0c0b 78%, transparent) 70%,
+        color-mix(in oklab, var(--gallery) 92%, transparent) 0%,
+        color-mix(in oklab, var(--gallery) 78%, transparent) 70%,
         transparent 100%);
     transform: translateY(101%); */
     opacity: 0;
@@ -477,9 +478,9 @@
     margin: 0 auto;
     font-family: var(--font-read);
     font-size: var(--step-0);
-    line-height: 1.75;
+    line-height: var(--leading-caption);
     color: var(--g-ink-70);
-    letter-spacing: 0.01em;
+    letter-spacing: var(--track-hair);
   }
 
   /* .pjx--light .pjx__statement {
@@ -520,7 +521,7 @@
     gap: 0.7rem;
     font-family: var(--font-ui);
     font-size: var(--step--1);
-    letter-spacing: 0.12em;
+    letter-spacing: var(--track-label);
   }
 
   /* 單張無「一捲」可總覽——隱藏切換。 */
@@ -624,7 +625,7 @@
     height: calc(env(safe-area-inset-top, 0px) + 4.4rem);
     z-index: 2;
     pointer-events: none;
-    background: #0c0c0b;
+    background: var(--gallery);
   }
 
   .pjx--light.pjx.is-grid::before {
@@ -675,9 +676,9 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
     font-size: var(--step--2);
-    letter-spacing: 0.1em;
+    letter-spacing: var(--track-ui);
     color: var(--g-ink-70);
-    background: color-mix(in oklab, #0c0c0b 65%, transparent);
+    background: color-mix(in oklab, var(--gallery) 65%, transparent);
   }
 
   /* 「你剛剛在這一格」——凝視訊號（合法綠 current 狀態，呼應準星 lock）。 */

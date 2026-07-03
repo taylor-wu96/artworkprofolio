@@ -49,7 +49,8 @@ const showWritings = (navCounts?.essays ?? 0) > 0 || isWritings;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- G2 連續的身體：瀏覽器 chrome 色跟著房間走（暗房暗室／亮房紙白），延伸到視窗外框。 -->
+    <!-- G2 連續的身體：瀏覽器 chrome 色跟著房間走（暗房暗室／亮房紙白），延伸到視窗外框。
+         一種黑（L10）：meta 讀不到 CSS 變數——與 tokens.css --gallery/--paper 諧波鎖定。 -->
     <meta name="theme-color" content={room === 'dark' ? '#0c0c0b' : '#f4f4f2'} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 

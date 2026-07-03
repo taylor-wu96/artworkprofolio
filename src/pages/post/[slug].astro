@@ -427,11 +427,11 @@ const statement = (() => {
        多段近-ease 曲線讓過渡看不見接縫；subtractive 減光、非 glow（合規）。 */
     background: linear-gradient(
       to top,
-      rgba(12, 12, 11, 0.9) 0%,
-      rgba(12, 12, 11, 0.74) 20%,
-      rgba(12, 12, 11, 0.46) 48%,
-      rgba(12, 12, 11, 0.16) 76%,
-      rgba(12, 12, 11, 0) 100%
+      color-mix(in oklab, var(--gallery) 90%, transparent) 0%,
+      color-mix(in oklab, var(--gallery) 74%, transparent) 20%,
+      color-mix(in oklab, var(--gallery) 46%, transparent) 48%,
+      color-mix(in oklab, var(--gallery) 16%, transparent) 76%,
+      transparent 100%
     );
   }
   .work__hero-eyebrow {
@@ -491,14 +491,14 @@ const statement = (() => {
   .essay-title {
     font-size: var(--title-work); /* A1：散文題名統一尺度（原 clamp(1.6,3.2vw,2.2)→token） */
     font-weight: var(--fw-semibold); /* 亮房閱讀：報導式半粗標題 */
-    line-height: 1.25; /* 亮房閱讀題名略鬆，承段落重量（與暗房 --title-lead 的房間差） */
+    line-height: var(--leading-title); /* 亮房閱讀題名略鬆，承段落重量（與暗房 --title-lead 的房間差） */
     letter-spacing: var(--title-tracking);
     margin-bottom: 1.2rem;
     color: var(--text);
   }
   .essay-meta {
     font-size: var(--step--1);
-    letter-spacing: 0.06em;
+    letter-spacing: var(--track-ui);
     text-transform: uppercase;
     color: var(--text-dim);
     display: flex;
@@ -524,16 +524,16 @@ const statement = (() => {
   .prose--essay {
     font-family: var(--font-read);
     font-size: var(--read-size);
-    line-height: 1.85;
+    line-height: var(--leading-read);
     color: var(--text-body); /* 亮房長文實墨對比（與 .prose 同步，承導言重量）*/
-    letter-spacing: 0.01em;
+    letter-spacing: var(--track-hair);
   }
   /* 導言（lead）：開場段落略大、實墨、行高更鬆，承擔開場重量。
      用 :global——段落由 PortableText 子元件輸出，不帶本檔的 scope 屬性。 */
   :global(.prose--essay > p:first-of-type) {
     font-size: var(--step-1);
     /* 導言＝閱讀室內部錨點（L5 read 例外准用 --step-1） */
-    line-height: 1.8;
+    line-height: var(--leading-read);
     color: var(--text);
     margin-bottom: 2rem;
   }
@@ -550,7 +550,7 @@ const statement = (() => {
     flex-wrap: wrap;
     gap: 1.2rem;
     font-size: var(--step--2);
-    letter-spacing: 0.04em;
+    letter-spacing: var(--track-hair);
     color: var(--text-dim);
   }
   .work__capture span {
@@ -584,7 +584,7 @@ const statement = (() => {
   .work__exif__hint {
     font-family: var(--font-mono);
     font-size: var(--step--2);
-    letter-spacing: 0.12em;
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--text-dim);
     transition: color var(--dur-fast) var(--ease);
@@ -612,7 +612,7 @@ const statement = (() => {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
     font-size: var(--step--2);
-    letter-spacing: 0.06em;
+    letter-spacing: var(--track-ui);
     color: var(--text-muted);
   }
   .work__exif__row span {
@@ -724,7 +724,7 @@ const statement = (() => {
   }
   .post-nav__rkind {
     font-size: var(--step--2);
-    letter-spacing: 0.08em;
+    letter-spacing: var(--track-ui);
     text-transform: uppercase;
     color: var(--text-dim);
   }
@@ -757,7 +757,7 @@ const statement = (() => {
   }
   .post-nav__dir {
     font-size: var(--step--2);
-    letter-spacing: 0.12em;
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--text-dim);
   }
@@ -769,7 +769,7 @@ const statement = (() => {
   }
   .post-nav__name {
     font-size: var(--step-1);
-    line-height: 1.3;
+    line-height: var(--leading-title);
     color: var(--text-muted);
     transition: color var(--dur) var(--ease);
   }

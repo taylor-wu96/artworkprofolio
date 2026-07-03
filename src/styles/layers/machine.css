@@ -6,7 +6,7 @@
   .data-strip {
     font-family: var(--font-mono);
     font-size: var(--step--2);
-    letter-spacing: 0.03em;
+    letter-spacing: var(--track-hair);
     color: var(--text-dim);
     display: flex;
     flex-wrap: wrap;
@@ -52,8 +52,8 @@
        走 --accent 讓全站每一處綠都經單一語意 token（G5 一致性）。 */
     color: var(--accent);
     opacity: 0;
-    transition: opacity var(--dur-fast) var(--ease), width 0.22s var(--ease-out),
-      height 0.22s var(--ease-out);
+    transition: opacity var(--dur-fast) var(--ease), width var(--dur-snap) var(--ease-out),
+      height var(--dur-snap) var(--ease-out);
     will-change: transform, width, height;
   }
   /* B2 準星收成低語（ROADMAP-v7）：平時近乎隱形（0.5），只在鎖定作品那一刻才
@@ -64,8 +64,8 @@
   }
   .reticle[data-lock] {
     opacity: 0.9;
-    transition: opacity var(--dur-fast) var(--ease), width 0.22s var(--ease-out),
-      height 0.22s var(--ease-out), transform 0.22s var(--ease-out);
+    transition: opacity var(--dur-fast) var(--ease), width var(--dur-snap) var(--ease-out),
+      height var(--dur-snap) var(--ease-out), transform var(--dur-snap) var(--ease-out);
   }
   .reticle__c {
     position: absolute;
