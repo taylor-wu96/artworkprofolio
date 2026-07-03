@@ -110,7 +110,8 @@ const cvTimeline = about?.cv
 
 <style>
   .about-grid {
-    padding-block: clamp(2.5rem, 6vh, 5rem);
+    padding-block: var(--page-top);
+    /* 進門退一步：與各內頁同一口呼吸（--page-top） */
     row-gap: 3rem;
   }
   .about-aside {
@@ -136,9 +137,9 @@ const cvTimeline = about?.cv
     letter-spacing: var(--title-tracking);
   }
   .about-bio {
-    font-size: 1.1rem;
+    font-size: var(--read-size);
     line-height: 1.85;
-    margin-bottom: clamp(3rem, 7vh, 5rem);
+    margin-bottom: var(--rhythm-c);
     color: var(--ink-70);
   }
   
@@ -164,13 +165,13 @@ const cvTimeline = about?.cv
     gap: 0.2rem;
   }
   .contact-label {
-    font-size: 0.68rem;
+    font-size: var(--step--2);
     letter-spacing: 0.08em;
     color: var(--ink-45);
     text-transform: uppercase;
   }
   .contact-link {
-    font-size: 0.9rem;
+    font-size: var(--step--1);
     word-break: break-all;
     border-bottom: 1px solid transparent;
     transition: border-color var(--dur-fast) var(--ease);
@@ -204,7 +205,7 @@ const cvTimeline = about?.cv
   .cv-event__year {
     grid-column: 1;
     font-variant-numeric: tabular-nums;
-    font-size: 0.82rem;
+    font-size: var(--step--1);
     letter-spacing: 0.04em;
     color: var(--ink-45);
     padding-top: 0.1rem;
@@ -255,7 +256,7 @@ const cvTimeline = about?.cv
     color: var(--ink-45);
   }
   .cv-event__title {
-    font-size: 0.95rem;
+    font-size: var(--step-0);
     line-height: 1.5;
     color: var(--ink-70);
   }

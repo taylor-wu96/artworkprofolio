@@ -63,7 +63,7 @@ const fmtDate = (d) =>
     margin: 0;
   }
   .essay-entry {
-    padding-block: clamp(2rem, 5vh, 4rem);
+    padding-block: var(--rhythm-b);
     border-bottom: 1px solid var(--ink-15);
   }
   .essay-entry__meta {
@@ -75,7 +75,7 @@ const fmtDate = (d) =>
   }
   .essay-entry__num {
     font-variant-numeric: tabular-nums;
-    font-size: 0.72rem;
+    font-size: var(--step--2);
     letter-spacing: 0.14em;
     color: var(--ink-45);
     text-transform: uppercase;
@@ -83,7 +83,7 @@ const fmtDate = (d) =>
   .essay-entry__themes {
     display: flex;
     gap: 0.8rem;
-    font-size: 0.72rem;
+    font-size: var(--step--2);
     color: var(--ink-45);
     text-transform: uppercase;
   }
@@ -94,13 +94,13 @@ const fmtDate = (d) =>
     gap: 0.8rem;
   }
   .essay-entry__title {
-    font-size: clamp(1.2rem, 3vw, 1.8rem);
+    font-size: var(--title-work);
     font-weight: var(--fw-semibold); /* 亮房閱讀：報導式半粗 */
     letter-spacing: -0.010em;
     transition: color var(--dur) var(--ease);
   }
   .essay-entry__link {
-    font-size: 0.78rem;
+    font-size: var(--step--1);
     letter-spacing: 0.08em;
     color: var(--ink-45);
     transition: color 0.6s ease;

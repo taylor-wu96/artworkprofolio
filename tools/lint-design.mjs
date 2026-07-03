@@ -24,6 +24,15 @@ const GREEN_HEX = /#(4f5e44|93a47f|9fb487|6f8a5a|6b8a5a)\b/i;
 const ANY_HEX = /#[0-9a-fA-F]{3,8}\b/g;
 const GRID_TRACK = /grid-template(-columns|-rows)?\s*:/;
 
+// ---- 觀看的文法（ROADMAP-v8 P0・DESIGN §十一）——先 WARN 盤點，P2 逐頁遷移 ----
+// L5 字級消失：font-size 出現裸 rem/px 字面值（未走 var(--…) token）＝第六檔候選。
+// em 刻意不掃（相對尺寸如 sidenote 的 0.62em 屬合法比例關係）。
+const FONT_SIZE_BARE = /font-size\s*:\s*(?![^;{]*var\()[^;{]*\b\d*\.?\d+(rem|px)\b/;
+// L4 留白語意：垂直間距（margin/padding 的縱向屬性）出現 vh 裸值＝手寫節奏，
+// 應收斂到 --rhythm-a/b/c 三檔。橫向（-inline/-left/-right）不掃；scroll-margin 不掃。
+const VERT_SPACE_VH =
+  /(?:^|[^-\w])(margin|padding)(-top|-bottom|-block(?:-start|-end)?)?\s*:[^;{]*\d(\.\d+)?vh\b/;
+
 function listFiles(patterns) {
   const out = [];
   for (const p of patterns) {
@@ -60,6 +69,14 @@ for (const file of cssFiles) {
         log('WARN', file, i + 1, `裸色號 ${hits.join(' ')}——宜走語意 token（DESIGN §8.2）`);
         warns++;
       }
+      if (FONT_SIZE_BARE.test(ln)) {
+        log('WARN', file, i + 1, `裸字級——應走五角色 token（L5・DESIGN §十一）：${ln.trim()}`);
+        warns++;
+      }
+      if (VERT_SPACE_VH.test(ln)) {
+        log('WARN', file, i + 1, `垂直間距手寫 vh——應走 --rhythm-a/b/c（L4・DESIGN §十一）：${ln.trim()}`);
+        warns++;
+      }
     }
   });
 }
@@ -78,6 +95,14 @@ for (const file of astroFiles) {
       }
       if (GRID_TRACK.test(ln)) {
         log('WARN', file, i + 1, `頁級 <style> 定義 grid 軌道——VT 換頁恐塌，宜下沉全域層（E6）：${ln.trim()}`);
+        warns++;
+      }
+      if (FONT_SIZE_BARE.test(ln)) {
+        log('WARN', file, i + 1, `裸字級——應走五角色 token（L5・DESIGN §十一）：${ln.trim()}`);
+        warns++;
+      }
+      if (VERT_SPACE_VH.test(ln)) {
+        log('WARN', file, i + 1, `垂直間距手寫 vh——應走 --rhythm-a/b/c（L4・DESIGN §十一）：${ln.trim()}`);
         warns++;
       }
     }

@@ -134,6 +134,7 @@
     align-items: center;
     justify-content: center;
     padding: clamp(1rem, 4vw, 3rem);
+    /* L4 例外（儀器幾何）：chrome 留位隨視口高對位，非頁面節奏——lint warn 容忍。 */
     padding-bottom: calc(clamp(1rem, 4vw, 3rem) + var(--pjx-chrome-h, clamp(3.5rem, 11vh, 5.5rem)));
     overflow: hidden;
   }
@@ -252,7 +253,8 @@
     border: none;
     background: none;
     color: var(--g-ink-45);
-    font-size: 1.5rem;
+    font-size: var(--step-1);
+    /* 翻頁箭頭收小一階（L5）：參照站的導航記號皆極輕，箭頭是路標不是主角。 */
     cursor: pointer;
     transition: color var(--dur-fast) var(--ease);
   }
@@ -298,7 +300,7 @@
     border: none;
     color: var(--g-ink-70);
     font-family: var(--font-ui);
-    font-size: 0.82rem;
+    font-size: var(--step--1);
     letter-spacing: 0.12em;
     cursor: pointer;
     transition: color var(--dur-fast) var(--ease);
@@ -322,9 +324,9 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: clamp(0.8rem, 3vw, 2rem);
-    padding: clamp(0.9rem, 3vh, 1.4rem) clamp(1.2rem, 4vw, 2.4rem);
+    padding: var(--rhythm-a) clamp(1.2rem, 4vw, 2.4rem);
     /* 底部安全區（避開瀏海手機的圓角／home indicator）。 */
-    padding-bottom: calc(clamp(1.4rem, 4vh, 2.2rem) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(var(--rhythm-a) + env(safe-area-inset-bottom, 0px));
     background: linear-gradient(to top,
         color-mix(in oklab, var(--gallery) 90%, transparent),
         color-mix(in oklab, var(--gallery) 55%, transparent) 60%,
@@ -407,7 +409,7 @@
     background: none;
     border: none;
     font-family: var(--font-ui);
-    font-size: 0.78rem;
+    font-size: var(--step--1);
     letter-spacing: 0.12em;
     color: var(--g-ink-45);
     cursor: pointer;
@@ -445,7 +447,7 @@
     right: 0;
     bottom: 0;
     z-index: 4;
-    padding: clamp(2rem, 6vh, 3.5rem) clamp(1.4rem, 5vw, 4rem) calc(clamp(2rem, 6vh, 3.5rem) + env(safe-area-inset-bottom, 0px));
+    padding: var(--rhythm-b) clamp(1.4rem, 5vw, 4rem) calc(var(--rhythm-b) + env(safe-area-inset-bottom, 0px));
     /* background: linear-gradient(to top,
         color-mix(in oklab, #0c0c0b 92%, transparent) 0%,
         color-mix(in oklab, #0c0c0b 78%, transparent) 70%,
@@ -517,7 +519,7 @@
     align-items: center;
     gap: 0.7rem;
     font-family: var(--font-ui);
-    font-size: 0.82rem;
+    font-size: var(--step--1);
     letter-spacing: 0.12em;
   }
 
@@ -590,8 +592,9 @@
     -webkit-overflow-scrolling: touch;
     /* 頂部留出 views 切換帶：用「固定 min」而非 vh——切換帶是固定高（top 偏移＋44px
        命中區≈4.1rem），若用 9vh 在短視窗（如 IG 內建瀏覽器）會塌到切換帶之下而重疊。
-       故 min 4.7rem 恆清開切換帶，視窗夠高才以 vh 增呼吸。底部留安全區。 */
-    padding: calc(env(safe-area-inset-top, 0px) + clamp(4.7rem, 7vh, 5.6rem)) clamp(1rem, 4vw, 3rem) calc(clamp(1.5rem, 4vh, 3rem) + env(safe-area-inset-bottom, 0px));
+       故 min 4.7rem 恆清開切換帶，視窗夠高才以 vh 增呼吸。底部留安全區。
+       L4 例外（儀器幾何）：頂部值＝切換帶對位硬需求，非頁面節奏——lint warn 容忍。 */
+    padding: calc(env(safe-area-inset-top, 0px) + clamp(4.7rem, 7vh, 5.6rem)) clamp(1rem, 4vw, 3rem) calc(var(--rhythm-a) + env(safe-area-inset-bottom, 0px));
   }
 
   /* masonry 內層：多欄、各圖原生比例自然落位（永不裁切）。外層固定高捲動，內層高度

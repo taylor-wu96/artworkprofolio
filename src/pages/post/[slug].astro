@@ -409,7 +409,7 @@ const statement = (() => {
     width: 100vw;
     overflow:hidden;  
     margin-left: calc(50% - 50vw);
-    margin-bottom: clamp(1.8rem, 5vh, 3.4rem);
+    margin-bottom: var(--rhythm-b);
   }
   .work__hero :global(.work__hero-img) {
     display: block;
@@ -420,7 +420,9 @@ const statement = (() => {
     left: 0;
     right: 0;
     bottom: 0;
-    padding: clamp(3.5rem, 18vh, 11rem) var(--margin) clamp(1.6rem, 5vh, 3rem);
+    /* L4 例外（影像遮罩幾何）：上緣值＝顯影漸層的「深度」，隨視口高決定溶接長度，
+       非頁面節奏——lint warn 容忍。下緣走節奏檔。 */
+    padding: clamp(3.5rem, 18vh, 11rem) var(--margin) var(--rhythm-b);
     /* 顯影式遮罩：不是貼一條黑帶，而是影像底部平滑溶進暗房色（#0c0c0b＝放映層基色）。
        多段近-ease 曲線讓過渡看不見接縫；subtractive 減光、非 glow（合規）。 */
     background: linear-gradient(
@@ -434,7 +436,7 @@ const statement = (() => {
   }
   .work__hero-eyebrow {
     display: block;
-    margin-bottom: clamp(0.8rem, 1.6vh, 1.1rem);
+    margin-bottom: var(--rhythm-a);
     color: color-mix(in oklab, var(--paper) 56%, transparent);
   }
   .work__hero-title {
@@ -450,7 +452,7 @@ const statement = (() => {
     text-wrap: balance;
   }
   .work__hero-meta {
-    margin-top: clamp(0.85rem, 2.2vh, 1.25rem);
+    margin-top: var(--rhythm-a);
     color: color-mix(in oklab, var(--paper) 68%, transparent);
   }
   .work__hero-meta a:hover {
@@ -459,7 +461,7 @@ const statement = (() => {
 
   /* 機器 chrome 降到影像之下，在 12 欄內安靜成檔案註腳。 */
   .work__filemeta {
-    margin-bottom: clamp(2.5rem, 7vh, 5rem);
+    margin-bottom: var(--rhythm-b);
     align-items: start;
   }
 
@@ -473,13 +475,13 @@ const statement = (() => {
   .essay-layout {
     max-width: var(--measure);
     margin: 0 auto;
-    padding-block: clamp(3rem, 8vh, 6rem);
+    padding-block: var(--rhythm-c);
   }
   /* 報導者式編輯標頭：靠左、與內文同軸，下緣髮絲分隔。 */
   .essay-header {
     text-align: left;
-    margin-bottom: clamp(2.5rem, 7vh, 4.5rem);
-    padding-bottom: clamp(1.5rem, 4vh, 2.4rem);
+    margin-bottom: var(--rhythm-b);
+    padding-bottom: var(--rhythm-a);
     border-bottom: 1px solid var(--line);
   }
   .essay-label {
@@ -495,7 +497,7 @@ const statement = (() => {
     color: var(--text);
   }
   .essay-meta {
-    font-size: 0.78rem;
+    font-size: var(--step--1);
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--text-dim);
@@ -515,7 +517,7 @@ const statement = (() => {
   /* essay-cover 套在 Plate 外層 .plate（子元件，不帶本檔 scope）→ 用 :global。 */
   :global(.essay-cover) {
     width: 100%;
-    margin-bottom: clamp(3rem, 8vh, 5rem);
+    margin-bottom: var(--rhythm-c);
     border: 1px solid var(--line);
   }
 
@@ -529,7 +531,8 @@ const statement = (() => {
   /* 導言（lead）：開場段落略大、實墨、行高更鬆，承擔開場重量。
      用 :global——段落由 PortableText 子元件輸出，不帶本檔的 scope 屬性。 */
   :global(.prose--essay > p:first-of-type) {
-    font-size: 1.28rem;
+    font-size: var(--step-1);
+    /* 導言＝閱讀室內部錨點（L5 read 例外准用 --step-1） */
     line-height: 1.8;
     color: var(--text);
     margin-bottom: 2rem;
@@ -634,7 +637,8 @@ const statement = (() => {
     display: block;
     max-width: min(100%, 62rem);
     margin-inline: auto;
-    margin-block: clamp(2.5rem, 8vh, 6rem) clamp(3rem, 10vh, 7rem);
+    /* 單件敬畏的呼吸＝章節停頓（L4 c 檔）。 */
+    margin-block: var(--rhythm-c);
   }
   /* 陳述置中——單一作品的旁白，落在影像正下方的中軸。 */
   .artwork-statement {
@@ -642,7 +646,7 @@ const statement = (() => {
   }
   /* 其他視圖：次要區塊，髮絲標頭分隔，刻意更安靜、更小。 */
   .artwork-plates {
-    margin-top: clamp(3.5rem, 10vh, 7rem);
+    margin-top: var(--rhythm-c);
   }
   .artwork-plates__label {
     display: block;
@@ -653,8 +657,8 @@ const statement = (() => {
     color: var(--text-dim);
   }
   .artwork-plates .plates {
-    margin-top: clamp(2rem, 6vh, 4rem);
-    gap: clamp(2rem, 6vh, 4rem);
+    margin-top: var(--rhythm-b);
+    gap: var(--rhythm-b);
   }
   /* 附圖不撐滿——維持次要、留白多於主影像，視覺層級清楚低於 hero。 */
   .artwork-plates .plates :global(.plate) {
@@ -664,8 +668,8 @@ const statement = (() => {
 
   /* ---- 檔案動線：related + 上下篇（語意 token → 隨房間自動換色）-------- */
   .post-nav {
-    margin-top: clamp(4rem, 12vh, 8rem);
-    padding-top: clamp(1.6rem, 4vh, 2.4rem);
+    margin-top: var(--rhythm-c);
+    padding-top: var(--rhythm-b);
     border-top: 1px solid var(--line);
   }
   .post-nav--essay {
@@ -674,14 +678,14 @@ const statement = (() => {
   }
   .post-nav__label {
     display: block;
-    margin-bottom: clamp(1.4rem, 3vh, 2rem);
+    margin-bottom: var(--rhythm-a);
     color: var(--text-dim);
   }
 
   /* related —— 預設＝閱讀（亮房）的編輯式清單：小固定縮圖＋標題，文字優先。 */
   .post-nav__related {
     list-style: none;
-    margin: 0 0 clamp(2.4rem, 6vh, 3.6rem);
+    margin: 0 0 var(--rhythm-b);
     padding: 0;
   }
   .post-nav__item a {

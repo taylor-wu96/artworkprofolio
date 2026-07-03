@@ -129,7 +129,7 @@ const thumb = (img) => urlFor(img).width(640).height(480).fit('crop').url();
   /* 作品舞台：全幅、暗場、沉入式。Sketch 外層 .plate 等同 .sketch（子元件）→ :global。 */
   :global(.sketch-stage) {
     width: 100%;
-    margin-block: clamp(2rem, 6vh, 4rem) clamp(2.5rem, 7vh, 5rem);
+    margin-block: var(--rhythm-b) var(--rhythm-c);
   }
 
   .work__capture {
@@ -153,18 +153,18 @@ const thumb = (img) => urlFor(img).width(640).height(480).fit('crop').url();
   }
 
   .sketch-desc {
-    margin-top: clamp(1rem, 3vh, 2rem);
+    margin-top: var(--rhythm-a);
   }
 
   /* 檔案動線：暗房縮圖網格（與作品頁 related 視覺一致）。 */
   .post-nav {
-    margin-top: clamp(4rem, 12vh, 8rem);
-    padding-top: clamp(1.6rem, 4vh, 2.4rem);
+    margin-top: var(--rhythm-c);
+    padding-top: var(--rhythm-b);
     border-top: 1px solid var(--line);
   }
   .post-nav__label {
     display: block;
-    margin-bottom: clamp(1.4rem, 3vh, 2rem);
+    margin-bottom: var(--rhythm-a);
     color: var(--text-dim);
   }
   .post-nav__related {

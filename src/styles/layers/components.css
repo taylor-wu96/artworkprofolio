@@ -11,7 +11,7 @@
 
   .year-marker {
     grid-column: 1 / -1;
-    padding-block: clamp(2rem, 5vh, 3.5rem) 0.8rem;
+    padding-block: var(--rhythm-b) 0.8rem;
     font-size: var(--step-1);
     font-weight: 500;
     color: var(--text-muted);
@@ -19,7 +19,7 @@
   }
 
   .entry {
-    padding-block: clamp(1.8rem, 5vh, 3.5rem);
+    padding-block: var(--rhythm-b);
   }
 
   .entry__meta {
@@ -33,7 +33,7 @@
     gap: 0.4rem 1rem;
     /* 收緊間距，退成 whisper */
     align-items: baseline;
-    margin-top: clamp(0.9rem, 2vh, 1.2rem);
+    margin-top: var(--rhythm-a);
     /* T4 衰敗刻齡（實驗・ROADMAP-v3）：越舊（--age 趨近 1）的條目，chrome 越沉、
        生機（綠 sig）越褪——時間的物質化。極克制（最舊也僅 ~0.82 透明／0.55 飽和），
        近乎潛意識。鐵律：只作用於此 meta chrome，絕不及於 .entry__img（DESIGN §5）。
@@ -194,7 +194,7 @@
   /* .series-thread {
     list-style: none;
     padding: 0;
-    margin-top: clamp(1.5rem, 4vh, 3rem);
+    margin-top: var(--rhythm-b);
   }
   .series-link {
     position: relative;
@@ -240,7 +240,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    padding-block: clamp(1.3rem, 3.5vh, 2.2rem);
+    padding-block: var(--rhythm-a);
     border-bottom: 1px solid var(--line);
   }
 
@@ -270,7 +270,7 @@
   }
 
   .series-link__title {
-    font-size: clamp(1.2rem, 2.4vw, 1.6rem);
+    font-size: var(--title-work);
     font-weight: var(--fw-regular);
     /* 暗房展覽輕量 */
     letter-spacing: -0.01em;
@@ -287,7 +287,7 @@
     display: block;
     margin-top: 0.4rem;
     max-width: var(--measure);
-    font-size: 0.9rem;
+    font-size: var(--step--1);
     line-height: 1.7;
     color: var(--text-dim);
   }
@@ -336,8 +336,8 @@
   }
 
   .work__header {
-    margin-top: clamp(1rem, 4vh, 3rem);
-    margin-bottom: clamp(1rem, 4vh, 3rem);
+    margin-top: var(--rhythm-b);
+    margin-bottom: var(--rhythm-b);
   }
 
   .work__title {
@@ -380,7 +380,7 @@
 
   .work__cover {
     width: 100%;
-    margin-bottom: clamp(2rem, 6vh, 4rem);
+    margin-bottom: var(--rhythm-b);
   }
 
   /* 長文：宋體內文、舒適行高與段距、窄 measure（亮房；暗房作品描述亦共用）。 */
@@ -400,12 +400,12 @@
 
   .prose img {
     width: 100%;
-    margin-block: clamp(2rem, 6vh, 4rem);
+    margin-block: var(--rhythm-b);
   }
 
   /* 圖說系統：與圖錄編號語言一致的無襯線小字。 */
   .prose figure {
-    margin-block: clamp(2rem, 6vh, 4rem);
+    margin-block: var(--rhythm-b);
   }
 
   .prose figure img {
@@ -415,7 +415,7 @@
   .prose figcaption {
     margin-top: 0.7rem;
     font-family: var(--font-ui);
-    font-size: 0.8rem;
+    font-size: var(--step--1);
     letter-spacing: 0.04em;
     color: var(--text-dim);
     line-height: 1.5;
@@ -431,13 +431,15 @@
     letter-spacing: -0.005em;
   }
 
+  /* 閱讀室內部錨點（L5 read 例外准用 --step-1）：h2 明確錨、h3 與內文同尺寸
+     靠無襯線＋半粗分層（Foam 式克制——層級不靠再放大）。 */
   .prose h2 {
-    font-size: 1.2rem;
+    font-size: var(--step-1);
     margin-top: 2rem;
   }
 
   .prose h3 {
-    font-size: 1.05rem;
+    font-size: var(--read-size);
     margin-top: 1.6rem;
   }
 
@@ -457,7 +459,7 @@
 
   /* 抽言（pull quote）：大宋體、墨色短左線，左右留白。 */
   .prose blockquote {
-    margin-block: clamp(2rem, 6vh, 3.5rem);
+    margin-block: var(--rhythm-b);
     margin-inline: 0;
     padding-left: 1.4rem;
     border-left: 2px solid var(--text);
@@ -471,7 +473,7 @@
     border: none;
     width: 3.5rem;
     height: 1px;
-    margin: clamp(2.5rem, 7vh, 4rem) auto;
+    margin: var(--rhythm-b) auto;
     background: var(--text-dim);
   }
 
@@ -502,7 +504,7 @@
 
   .sidenote__body {
     font-family: var(--font-ui);
-    font-size: 0.78rem;
+    font-size: var(--step--1);
     line-height: 1.5;
     color: var(--text-dim);
     letter-spacing: 0.01em;
@@ -536,10 +538,10 @@
 
   /* ---- 影像集（不裁切、單欄為主、大量留白）--------------------------- */
   .plates {
-    margin-top: clamp(2rem, 6vh, 4rem);
+    margin-top: var(--rhythm-b);
     display: grid;
     grid-template-columns: 1fr;
-    gap: clamp(2rem, 6vh, 4rem);
+    gap: var(--rhythm-b);
   }
 
   .plates figure {
@@ -548,7 +550,7 @@
 
   .plates figcaption {
     margin-top: 0.7rem;
-    font-size: 0.78rem;
+    font-size: var(--step--1);
     color: var(--text-dim);
     letter-spacing: 0.04em;
   }
@@ -556,17 +558,17 @@
   /* ---- 空狀態（檔案尚未建立）----------------------------------------- */
   .empty {
     grid-column: 1 / -1;
-    padding-block: clamp(3rem, 10vh, 7rem);
+    padding-block: var(--rhythm-c);
     color: var(--text-dim);
-    font-size: 0.95rem;
+    font-size: var(--step-0);
     max-width: var(--measure);
   }
 
   /* ---- 頁尾 ------------------------------------------------------------ */
   .site-footer {
     border-top: 1px solid var(--line);
-    margin-top: clamp(3rem, 8vh, 6rem);
-    padding-block: 2.5rem clamp(2.5rem, 6vh, 4rem);
+    margin-top: var(--rhythm-c);
+    padding-block: 2.5rem var(--rhythm-b);
   }
 
   .site-footer__inner {
@@ -597,10 +599,11 @@
   }
 
   .plates--gallery {
-    margin-top: clamp(var(--space-lg), 8vh, var(--space-3xl));
+    margin-top: var(--rhythm-c);
     display: flex;
     flex-direction: column;
-    gap: clamp(var(--space-2xl), 12vh, var(--space-4xl));
+    /* 影像集序列：每一張獨自呼吸（DESIGN §五）——章節級停頓。 */
+    gap: var(--rhythm-c);
   }
 
   /* 行動／窄屏：單純直欄堆疊（aside 在影像之上、各自滿寬）。不用 12 欄 grid——
@@ -718,6 +721,143 @@
 
     .gallery-item__media {
       grid-column: 3;
+    }
+  }
+
+  /* ---- 影像集索引：兩階層・兩種尺寸（P1″・ROADMAP-v8・DESIGN §十一）----------
+     創作者拍板（2026-07-02）：**全頁只有兩種影像渲染尺寸**（L2 推論）——
+     ① 敬畏 Hero（featured 首件）：置中（L3 修訂的合法置中）、自然比例、頁面最大的一件。
+     ② 流 Flow（其餘）：均一 3:2 格（同寬同高），由左至右、由上而下（L9）。
+        等高不等寬會讓方圖顯得小＝第三種視覺量體，故流一律均一格；
+        cover 裁切＝L7 索引縮圖既核可例外（前例 v6 印樣格＋post-nav 縮圖）。
+     果斷對比（L2）：Hero 高 vs 格高恆 ≥1.6（3 欄格高 ≈ 容器/4.7；--row-h ≥ 其 1.6 倍，
+     flow max-width 護欄擋超寬視口的比例塌陷）。
+     ★下沉全域層（VT 法律 E6）；mobile 單欄堆疊。 */
+  .gallery-flow {
+    /* Hero 基準高：索引影像的最大身高（不裁切——寬超出容器時高度自然下修）。 */
+    --row-h: clamp(22rem, 58vh, 34rem);
+    margin-top: var(--rhythm-c);
+    /* 章節停頓（L4） */
+    display: flex;
+    flex-direction: column;
+    gap: var(--rhythm-b);
+    /* 組與組的呼吸（L4） */
+    /* L2 護欄：超寬視口下 3 欄格高會逼近 Hero 高（比例塌進 (1,1.6) 禁區）——
+       整面牆限寬置中，格高上限 ≈ (84rem−2gap)/3/1.5 ≈ 285px＜Hero 下限 352×(1/1.6)。 */
+    max-width: 84rem;
+    margin-inline: auto;
+  }
+
+  .gallery-row {
+    min-width: 0;
+  }
+
+  .gallery-cell {
+    min-width: 0;
+  }
+
+  .gallery-cell__frame {
+    display: block;
+    /* B3/L7 影像觸覺回應：hover 顯影式微升（brightness ≤1.05）。 */
+    transition: filter var(--dur) var(--ease);
+  }
+
+  .gallery-cell:hover .gallery-cell__frame {
+    filter: brightness(1.05) contrast(1.02);
+  }
+
+  /* Plate 填滿 cell；cell 的寬由列型決定（見 ≥720）。 */
+  .gallery-cell .plate {
+    width: 100%;
+  }
+
+  .gallery-cell__placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 3 / 2;
+    border: 1px solid var(--line);
+    color: var(--text-dim);
+    font-size: var(--step--2);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /* 圖說＝安靜標牌（A4/L5）：題名 ui 檔＋日期 micro 檔，貼影像左緣。 */
+  .gallery-cell__info {
+    margin-top: var(--rhythm-a);
+    /* 同組內（L4） */
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .gallery-cell__title {
+    font-size: var(--step-0);
+    /* ui 檔（L5）：索引圖說不與立面大標競爭 */
+    font-weight: var(--fw-regular);
+    line-height: 1.4;
+    letter-spacing: var(--title-tracking);
+    color: var(--text);
+    transition: color var(--dur) var(--ease);
+  }
+
+  .gallery-cell:hover .gallery-cell__title {
+    color: var(--accent);
+    /* 被觸碰的生機（DESIGN §4.1 白名單） */
+  }
+
+  .gallery-cell__date {
+    font-variant-numeric: tabular-nums;
+    font-size: var(--step--2);
+    /* micro 檔（L5） */
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+  }
+
+  /* ② 流：均一格（兩種尺寸鐵律的第二檔）。mobile 單欄、≥md 三欄；
+     每格 3:2 cover（L7 索引縮圖既核可例外）＝同寬同高，無第三種量體。 */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--rhythm-b) var(--col-gap);
+  }
+
+  /* 格框：統一 3:2、cover 裁切。覆寫 Plate 內聯 aspect-ratio（範圍鎖在格內）。 */
+  .gallery-grid .gallery-cell__frame {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+  }
+
+  .gallery-grid .gallery-cell__frame .plate {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto !important;
+  }
+
+  .gallery-grid .gallery-cell__frame .plate__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ≥md：兩階層文法生效。 */
+  @media (min-width: 720px) {
+
+    /* ① 敬畏 Hero：置中（L3 修訂——索引 featured 首件的單件敬畏），
+       高＝--row-h，寬＝高×比例（不裁切，寬超界時整張縮）。
+       圖說隨 cell 寬＝影像寬 → 落在影像左緣下方，像掛在牆上作品的標籤。 */
+    .gallery-row--hero .gallery-cell {
+      width: min(100%, calc(var(--row-h) * var(--ar, 1.5)));
+      margin-inline: auto;
+    }
+
+    /* ② 流：三欄均一格，由左至右、由上而下（L9 閱讀流）。 */
+    .gallery-grid {
+      grid-template-columns: repeat(3, 1fr);
     }
   }
 }
