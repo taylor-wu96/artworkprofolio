@@ -37,7 +37,7 @@
     align-items: baseline;
     justify-content: space-between;
     gap: var(--space-md);
-    padding-block: 1.1rem;
+    padding-block: var(--rhythm-a);
     /* 下緣分隔線移除（creator 回饋 2026-06-30）：Tillmans/Porodina 式無框。
        捲動時的分離交給 --header-bg 半透明底 + backdrop blur，不靠線。 */
   }
@@ -278,7 +278,7 @@
   }
 
   .hero__sub {
-    margin-top: 0.8rem;
+    margin-top: var(--rhythm-i);
     max-width: 42ch;
     font-size: var(--step-0);
     color: color-mix(in oklab, var(--paper) 72%, transparent);
@@ -386,8 +386,10 @@
        ③ 以字級撐出 figure/ground：題名放大、眉標縮小加寬字距；灰度拉開層級。
      重複母題＝一道安靜的髮絲豎線（題名三聯式與指路共用），克制到近乎留白。 */
   .section-head {
-    padding-block: var(--rhythm-b);
-    /* 底線移除（creator 回饋 2026-06-30）：分離交給留白，不靠線。L4：組間呼吸檔。 */
+    padding-block: var(--rhythm-b) 0;
+    /* 一縫一主（L12・v10）：標頭吐出下縫的擁有權——標頭→內容的縫一律由內容塊
+       的 margin-top（--rhythm-c）單獨擁有。原 padding-bottom b 與內容 margin-top
+       疊加＝同站四種接縫總距（4.8–11.5rem）的病灶根源。 */
   }
 
   /* 頁內錨點跳轉（首頁 #works）留位：黏性 .site-header 不蓋住被跳到的標頭

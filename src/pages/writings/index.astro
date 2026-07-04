@@ -60,7 +60,11 @@ const fmtDate = (d) =>
   .essay-list {
     list-style: none;
     padding: 0;
-    margin: 0;
+    /* 一縫一主（L12・v10）：標頭→內容縫由此單獨擁有。 */
+    margin: var(--rhythm-c) 0 0;
+  }
+  .essay-entry:first-child {
+    padding-top: 0;
   }
   .essay-entry {
     padding-block: var(--rhythm-b);
@@ -71,7 +75,7 @@ const fmtDate = (d) =>
     display: flex;
     gap: 1.2rem;
     align-items: baseline;
-    margin-bottom: 0.8rem;
+    margin-bottom: var(--rhythm-i);
   }
   .essay-entry__num {
     font-variant-numeric: tabular-nums;

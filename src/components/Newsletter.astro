@@ -9,7 +9,9 @@ const configured = username !== 'your-buttondown-username';
 const action = `https://buttondown.com/api/emails/embed-subscribe/${username}`;
 ---
 
-<section class="subscribe" aria-labelledby="subscribe-heading" data-reveal>
+{/* data-reveal 移除（v10・L6/十問）：訂閱框是服務台不是作品——它答不出「讓眼睛
+    聚焦到哪」，不參與顯影入場；且未顯影時的 translateY 曾讓上方圖說視覺壓進界線。 */}
+<section class="subscribe" aria-labelledby="subscribe-heading">
   <div class="container subscribe__inner grid-12">
     <div class="subscribe__intro">
       <span class="label">訂閱 / Subscribe</span>
@@ -54,18 +56,21 @@ const action = `https://buttondown.com/api/emails/embed-subscribe/${username}`;
 <style>
   .subscribe {
     border-top: 1px solid var(--line);
-    padding-block: var(--rhythm-b);
-    /* C2（v9）：訂閱框是服務台不是展廳——降一檔停頓 */
+    /* L12（v10 補）：內容→訂閱框的縫由此 margin-top 單獨擁有（全站同值 c）。
+       原本零擁有者——影像圖說直接貼在訂閱框界線上（creator 實測命中）。
+       底縫交給 footer 的 margin-top c，此處歸零。C2（v9）：服務台降檔仍成立。 */
+    margin-top: var(--rhythm-c);
+    padding-block: var(--rhythm-b) 0;
   }
   .subscribe__inner {
-    row-gap: clamp(1.6rem, 5vh, 2.6rem);
+    row-gap: var(--rhythm-b);
     align-items: end;
   }
   .subscribe__intro {
     grid-column: 1 / -1;
   }
   .subscribe__title {
-    margin-top: 0.7rem;
+    margin-top: var(--rhythm-i);
     font-size: var(--step-1);
     /* C2（v9）：降權——原 --title-display 與立面大標同級＝權重謊言（十問） */
     font-weight: var(--fw-medium);
@@ -73,7 +78,7 @@ const action = `https://buttondown.com/api/emails/embed-subscribe/${username}`;
     line-height: var(--leading-display);
   }
   .subscribe__note {
-    margin-top: 0.8rem;
+    margin-top: var(--rhythm-i);
     max-width: 38ch;
     font-size: var(--step--1);
     color: var(--text-dim);
@@ -87,7 +92,7 @@ const action = `https://buttondown.com/api/emails/embed-subscribe/${username}`;
     gap: 1rem;
     max-width: 32rem;
     border-bottom: 1px solid var(--text);
-    padding-bottom: 0.6rem;
+    padding-bottom: var(--rhythm-i);
   }
   .subscribe__input {
     flex: 1;
@@ -121,7 +126,7 @@ const action = `https://buttondown.com/api/emails/embed-subscribe/${username}`;
     color: var(--text-dim);
   }
   .subscribe__msg {
-    margin-top: 0.9rem;
+    margin-top: var(--rhythm-a);
     min-height: 1.2em;
     font-size: var(--step--1);
     letter-spacing: var(--track-hair);

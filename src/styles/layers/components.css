@@ -7,11 +7,25 @@
   .archive {
     list-style: none;
     padding: 0;
+    /* 一縫一主（L12・v10）：標頭→內容的縫由此 margin-top 單獨擁有＝全站同值。 */
+    margin-top: var(--rhythm-c);
+  }
+
+  /* 首項的內部頂距歸零——縫已由 .archive 擁有，不再疊加（L12）。
+     年份線（border-top）仍在，落在縫的正底。 */
+  .archive > li:first-child .year-marker,
+  .archive > .entry:first-child {
+    padding-top: 0;
+  }
+
+  /* 尾項底距歸零（L12）：檔案→訂閱框的縫由訂閱框單獨擁有，不與條目內距疊加。 */
+  .archive > .entry:last-child {
+    padding-bottom: 0;
   }
 
   .year-marker {
     grid-column: 1 / -1;
-    padding-block: var(--rhythm-b) 0.8rem;
+    padding-block: var(--rhythm-b) var(--rhythm-i);
     font-size: var(--step-1);
     font-weight: var(--fw-medium);
     color: var(--text-muted);
@@ -30,7 +44,7 @@
     display: flex;
     flex-wrap: wrap;
     /* 不再擠成一長行：換行成安靜的註腳 */
-    gap: 0.4rem 1rem;
+    gap: var(--rhythm-i) 1rem;
     /* 收緊間距，退成 whisper */
     align-items: baseline;
     margin-top: var(--rhythm-a);
@@ -134,7 +148,7 @@
   }
 
   .entry__title {
-    margin-top: 1rem;
+    margin-top: var(--rhythm-a);
     font-family: var(--font-title);
     /* A1：圖錄條目題名走單件尺度（原 --step-2 固定值→token，隨視口流動） */
     font-size: var(--title-work);
@@ -285,7 +299,7 @@
 
   .series-link__desc {
     display: block;
-    margin-top: 0.4rem;
+    margin-top: var(--rhythm-i);
     max-width: var(--measure);
     font-size: var(--step--1);
     line-height: var(--leading-caption);
@@ -342,7 +356,7 @@
 
   .work__title {
     grid-column: 1 / -1;
-    margin-top: 0.4rem;
+    margin-top: var(--rhythm-i);
     font-family: var(--font-title);
     /* 英數→Helvetica，中文→黑體 Noto Sans TC（creator 回饋 2026-07-01） */
     font-size: var(--title-work);
@@ -354,7 +368,7 @@
 
   .work__meta {
     grid-column: 1 / -1;
-    margin-top: 1rem;
+    margin-top: var(--rhythm-a);
     display: flex;
     flex-wrap: wrap;
     gap: 1rem;
@@ -413,7 +427,7 @@
   }
 
   .prose figcaption {
-    margin-top: 0.7rem;
+    margin-top: var(--rhythm-i);
     font-family: var(--font-ui);
     font-size: var(--step--1);
     letter-spacing: var(--track-hair);
@@ -435,12 +449,12 @@
      靠無襯線＋半粗分層（Foam 式克制——層級不靠再放大）。 */
   .prose h2 {
     font-size: var(--step-1);
-    margin-top: 2rem;
+    margin-top: var(--rhythm-b);
   }
 
   .prose h3 {
     font-size: var(--read-size);
-    margin-top: 1.6rem;
+    margin-top: var(--rhythm-a);
   }
 
   /* 內文連結＝墨色字＋地衣綠下緣細線；hover 整體轉綠（v2.2：綠回到內文，
@@ -549,7 +563,7 @@
   }
 
   .plates figcaption {
-    margin-top: 0.7rem;
+    margin-top: var(--rhythm-i);
     font-size: var(--step--1);
     color: var(--text-dim);
     letter-spacing: var(--track-hair);
@@ -558,7 +572,8 @@
   /* ---- 空狀態（檔案尚未建立）----------------------------------------- */
   .empty {
     grid-column: 1 / -1;
-    padding-block: var(--rhythm-c);
+    /* 底縫交給訂閱框 margin-top（L12）。 */
+    padding-block: var(--rhythm-c) 0;
     color: var(--text-dim);
     font-size: var(--step-0);
     max-width: var(--measure);
@@ -568,7 +583,7 @@
   .site-footer {
     border-top: 1px solid var(--line);
     margin-top: var(--rhythm-c);
-    padding-block: 2.5rem var(--rhythm-b);
+    padding-block: var(--rhythm-b);
   }
 
   .site-footer__inner {
@@ -789,7 +804,7 @@
     /* 同組內（L4） */
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: var(--rhythm-i);
   }
 
   .gallery-cell__title {

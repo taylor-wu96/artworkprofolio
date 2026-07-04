@@ -119,7 +119,7 @@ const thumb = (img) => urlFor(img).width(640).height(480).fit('crop').url();
 <style>
   .work__data {
     grid-column: 1 / -1;
-    margin-top: 0.9rem;
+    margin-top: var(--rhythm-a);
   }
   .sketch-engine {
     font-family: var(--font-mono);
@@ -134,7 +134,7 @@ const thumb = (img) => urlFor(img).width(640).height(480).fit('crop').url();
 
   .work__capture {
     grid-column: 1 / -1;
-    margin-top: 0.5rem;
+    margin-top: var(--rhythm-i);
     display: flex;
     flex-wrap: wrap;
     gap: 1.2rem;
@@ -189,7 +189,7 @@ const thumb = (img) => urlFor(img).width(640).height(480).fit('crop').url();
   }
   .post-nav__rtitle {
     display: block;
-    margin-top: 0.7rem;
+    margin-top: var(--rhythm-i);
     font-size: var(--step--1);
     color: var(--text);
     transition: color var(--dur) var(--ease);

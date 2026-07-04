@@ -30,7 +30,7 @@
   /* 作品頭部簽名：與資料條同軸，置於右側成「機器銘牌」。 */
   .work__glyph {
     grid-column: 1 / -1;
-    margin-top: 0.6rem;
+    margin-top: var(--rhythm-i);
   }
 
   /* 機器視覺準星：暗房專屬，跟隨游標、hover 作品時框選鎖定。

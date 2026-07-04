@@ -86,7 +86,7 @@ const fmtYear = (d) => (d ? new Date(d).getFullYear() : '');
 <style>
   .series__lead {
     grid-column: 1 / -1;
-    margin-top: 1rem;
+    margin-top: var(--rhythm-a);
     max-width: 52ch;
     font-size: var(--step-0);
     line-height: var(--leading-caption);
@@ -94,7 +94,7 @@ const fmtYear = (d) => (d ? new Date(d).getFullYear() : '');
   }
   .series__actions {
     grid-column: 1 / -1;
-    margin-top: 1rem;
+    margin-top: var(--rhythm-a);
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -149,7 +149,7 @@ const fmtYear = (d) => (d ? new Date(d).getFullYear() : '');
     gap: 1.2rem;
     align-items: baseline;
     flex-wrap: wrap;
-    margin-bottom: 1.2rem;
+    margin-bottom: var(--rhythm-a);
   }
   .series-seq__num {
     font-family: var(--font-mono);

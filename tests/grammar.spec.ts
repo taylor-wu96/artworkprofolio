@@ -108,6 +108,73 @@ test('一種黑＋三把尺（L10/L11）', async ({ page }) => {
   expect(d.negTracking, 'L11：無負字距').toEqual([]);
 });
 
+test('一縫一主：標頭→內容全站同值（L12）', async ({ page }) => {
+  // 四個頁型的 section-head 底緣 → 內容塊頂緣，距離必須全站同值（--rhythm-c）。
+  const PAGES = [
+    { path: '/', content: '.archive' },
+    { path: '/gallery', content: '.gallery-flow' },
+    { path: '/writings', content: '.essay-list, .empty' },
+    { path: '/about', content: '.about-grid, .empty' },
+  ];
+  const seams: number[] = [];
+  for (const p of PAGES) {
+    await page.goto(p.path);
+    await settle(page);
+    const seam = await page.evaluate((sel) => {
+      const head = document.querySelector('.section-head');
+      const content = document.querySelector(sel);
+      if (!head || !content) return null;
+      return content.getBoundingClientRect().top - head.getBoundingClientRect().bottom;
+    }, p.content);
+    if (seam !== null) seams.push(seam);
+  }
+  expect(seams.length).toBeGreaterThanOrEqual(3);
+  for (const s of seams) {
+    expect(Math.abs(s - seams[0]), `L12：接縫同值（${seams.map((x) => x.toFixed(1)).join(' / ')}px）`).toBeLessThanOrEqual(4);
+  }
+
+  // 內容→訂閱框的縫（v10 補）：曾是零擁有者（圖說直接貼訂閱框界線），
+  // 現由 .subscribe 的 margin-top 單獨擁有＝與標頭接縫同值。
+  await page.goto('/gallery');
+  await settle(page);
+  const subSeam = await page.evaluate(() => {
+    const flow = document.querySelector('.gallery-flow');
+    const sub = document.querySelector('.subscribe');
+    if (!flow || !sub) return null;
+    return sub.getBoundingClientRect().top - flow.getBoundingClientRect().bottom;
+  });
+  expect(subSeam).not.toBeNull();
+  if (subSeam !== null) {
+    expect(Math.abs(subSeam - seams[0]), `L12：內容→訂閱框縫（${subSeam.toFixed(1)}px vs ${seams[0].toFixed(1)}px）`).toBeLessThanOrEqual(4);
+  }
+});
+
+test('放映保留區：chrome 不壓影像（L13）', async ({ page }) => {
+  await page.goto('/post/Shueinandong'); // 影像集內頁：多張 zoomable
+  await settle(page);
+  const img = page.locator('img.zoomable').first();
+  await img.click();
+  await page.waitForSelector('#projection[data-open]');
+  await page.waitForTimeout(400);
+  const d = await page.evaluate(() => {
+    const im = document.querySelector('.pjx__img');
+    const views = document.querySelector('.pjx__views');
+    const chrome = document.querySelector('.pjx__chrome');
+    if (!im) return null;
+    const ir = im.getBoundingClientRect();
+    return {
+      imgTop: ir.top,
+      imgBottom: ir.bottom,
+      viewsBottom: views ? views.getBoundingClientRect().bottom : 0,
+      chromeTop: chrome ? chrome.getBoundingClientRect().top : window.innerHeight,
+    };
+  });
+  expect(d).not.toBeNull();
+  if (!d) return;
+  expect(d.imgTop, 'L13：影像頂不進頂部 chrome 帶').toBeGreaterThanOrEqual(d.viewsBottom - 1);
+  expect(d.imgBottom, 'L13：影像底不進底部 chrome 帶').toBeLessThanOrEqual(d.chromeTop + 1);
+});
+
 test('字級消失：介面獨特字級 ≤6（L5）', async ({ page }) => {
   await page.goto('/gallery');
   await settle(page);

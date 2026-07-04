@@ -65,7 +65,7 @@ const total = theme.posts?.length ?? 0;
   /* 策展短語：與 series__lead 同語彙——主題作為「凝視的角度」而非分類抽屜。 */
   .theme__lead {
     grid-column: 1 / -1;
-    margin-top: 1rem;
+    margin-top: var(--rhythm-a);
     max-width: 52ch;
     font-size: var(--step-0);
     line-height: var(--leading-caption);
@@ -73,7 +73,7 @@ const total = theme.posts?.length ?? 0;
   }
   .theme__count {
     grid-column: 1 / -1;
-    margin-top: 1rem;
+    margin-top: var(--rhythm-a);
     color: var(--text-dim);
   }
 </style>

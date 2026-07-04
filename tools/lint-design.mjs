@@ -37,6 +37,16 @@ const VERT_SPACE_VH =
 const LEADING_BARE = /line-height\s*:\s*(?!var\()(?!0[;\s])(?!1[;\s])[\d.]+\s*;/;
 const TRACKING_BARE = /letter-spacing\s*:\s*(?!var\()(?!normal)[-\d.]+em\s*;/;
 const WEIGHT_BARE = /font-weight\s*:\s*[1-9]00\s*;/;
+// L12 一縫一主（v10）：縱向間距的裸 rem 值＝尺外之縫。只掃明確縱向屬性
+// （shorthand 的縱橫混寫不掃，避免誤傷橫向值）；光學微調 ≤0.25rem 豁免（L4）。
+const VERT_SPACE_PROP =
+  /(?:^|[^-\w])(margin-top|margin-bottom|margin-block(?:-start|-end)?|padding-top|padding-bottom|padding-block(?:-start|-end)?|row-gap)\s*:([^;{]*)/;
+function bareRemVertical(ln) {
+  const m = ln.match(VERT_SPACE_PROP);
+  if (!m) return false;
+  const rems = [...m[2].matchAll(/(\d*\.?\d+)rem/g)].map((x) => parseFloat(x[1]));
+  return rems.some((v) => v > 0.25);
+}
 
 function listFiles(patterns) {
   const out = [];
@@ -94,6 +104,10 @@ for (const file of cssFiles) {
         log('WARN', file, i + 1, `裸字重——應走字重梯（L11・DESIGN §十一）：${ln.trim()}`);
         warns++;
       }
+      if (bareRemVertical(ln)) {
+        log('WARN', file, i + 1, `縱向間距裸 rem——縫應走 rhythm 尺（L4/L12・DESIGN §十一）：${ln.trim()}`);
+        warns++;
+      }
     }
   });
 }
@@ -132,6 +146,10 @@ for (const file of astroFiles) {
       }
       if (WEIGHT_BARE.test(ln)) {
         log('WARN', file, i + 1, `裸字重——應走字重梯（L11・DESIGN §十一）：${ln.trim()}`);
+        warns++;
+      }
+      if (bareRemVertical(ln)) {
+        log('WARN', file, i + 1, `縱向間距裸 rem——縫應走 rhythm 尺（L4/L12・DESIGN §十一）：${ln.trim()}`);
         warns++;
       }
     }

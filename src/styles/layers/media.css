@@ -74,6 +74,10 @@
 
   /* ---- 放映模式（Projection）：滿版暗場・序列翻閱・顯影 --------------- */
   .pjx {
+    /* L13 chrome 帶尺寸（v10）：頂＝序列/總覽＋關閉鈕帶、底＝資料 chrome 帶。
+       舞台 padding 與影像 max-height 共用同一組變數＝影像永不進 chrome 帶。 */
+    --pjx-top-h: calc(env(safe-area-inset-top, 0px) + 4.4rem);
+    --pjx-chrome-h: clamp(3.5rem, 11vh, 5.5rem);
     position: fixed;
     inset: 0;
     z-index: 100;
@@ -136,7 +140,13 @@
     justify-content: center;
     padding: clamp(1rem, 4vw, 3rem);
     /* L4 例外（儀器幾何）：chrome 留位隨視口高對位，非頁面節奏——lint warn 容忍。 */
-    padding-bottom: calc(clamp(1rem, 4vw, 3rem) + var(--pjx-chrome-h, clamp(3.5rem, 11vh, 5.5rem)));
+    padding-bottom: calc(clamp(1rem, 4vw, 3rem) + var(--pjx-chrome-h));
+    /* L13 chrome 不壓影像（v10）：頂部保留帶＝序列/總覽切換＋關閉鈕的高度
+       （offset ≈0.6–1.4rem ＋ 44px 命中區），影像永不延伸到控制字元底下。
+       不用 scrim（L7 不疊字精神）——影像的界就是它的畫框。zoom 態例外（溢出合法）。 */
+    /* 頂帶＝保留區＋呼吸（v10 補・與底部同式對稱）：原本影像頂緣貼著控制字元帶
+       底線（creator 實測命中）——底部有 clamp 呼吸項、頂部沒有＝不對稱。 */
+    padding-top: calc(var(--pjx-top-h) + clamp(1rem, 4vw, 3rem));
     overflow: hidden;
   }
 
@@ -220,7 +230,9 @@
 
   .pjx__img {
     max-width: 92vw;
-    max-height: 80vh;
+    /* L13：上限＝視口減兩條 chrome 帶（原 80vh 相對視口＝繞過舞台 padding，
+       flex 置中下影像仍會穿進保留帶——上限必須與舞台留位同一組變數）。 */
+    max-height: calc(100svh - var(--pjx-top-h) - var(--pjx-chrome-h) - 2 * clamp(1rem, 4vw, 3rem));
     width: auto;
     height: auto;
     /* 放映同樣不裁切 */
@@ -637,6 +649,7 @@
     display: block;
     width: 100%;
     margin-bottom: clamp(0.5rem, 1.5vw, 1rem);
+    /* L12 例外（儀器幾何）：masonry 欄內距與 column-gap 同式配對，非頁面節奏。 */
     /* 欄內垂直間距（column-gap 只管水平） */
     break-inside: avoid;
     /* 一格不被拆到兩欄 */

@@ -230,7 +230,7 @@ const statement = (() => {
         )}
 
         {post.body && (
-          <div class="prose" style="margin-bottom: clamp(3rem, 8vh, 6rem);">
+          <div class="prose">
             <PortableText value={post.body} components={{ type: { image: PortableImage }, mark: { sidenote: Sidenote } }} />
           </div>
         )}
@@ -420,6 +420,10 @@ const statement = (() => {
     left: 0;
     right: 0;
     bottom: 0;
+    /* 遮罩不攔點擊（v10 修）：figcaption 蓋住影像下半，原把「點影像開放映」
+       攔死在標題區（mobile 最明顯）。文字層放行點擊、只有連結恢復可點——
+       影像整面都是通往放映的門。 */
+    pointer-events: none;
     /* L4 例外（影像遮罩幾何）：上緣值＝顯影漸層的「深度」，隨視口高決定溶接長度，
        非頁面節奏——lint warn 容忍。下緣走節奏檔。 */
     padding: clamp(3.5rem, 18vh, 11rem) var(--margin) var(--rhythm-b);
@@ -459,23 +463,33 @@ const statement = (() => {
     color: var(--paper);
   }
 
+  /* 遮罩內只有連結恢復可點（主題/系列 facet）。 */
+  .work__hero-cap a {
+    pointer-events: auto;
+  }
+
   /* 機器 chrome 降到影像之下，在 12 欄內安靜成檔案註腳。 */
   .work__filemeta {
-    margin-bottom: var(--rhythm-b);
+    /* 一縫一主（L12・v10）：下縫交給後續區塊（prose margin-top b／序列 margin-top c）。 */
+    margin-bottom: 0;
     align-items: start;
+  }
+  .gallery-layout .prose {
+    margin-top: var(--rhythm-b);
   }
 
   /* 作品頭部資料條（Ikeda 式檔案座標）*/
   .work__data {
     grid-column: 1 / -1;
-    margin-top: 0.9rem;
+    margin-top: var(--rhythm-a);
   }
 
   /* 散文專屬精緻排版 */
   .essay-layout {
     max-width: var(--measure);
     margin: 0 auto;
-    padding-block: var(--rhythm-c);
+    /* 底縫交給訂閱框 margin-top（L12）。 */
+    padding-block: var(--rhythm-c) 0;
   }
   /* 報導者式編輯標頭：靠左、與內文同軸，下緣髮絲分隔。 */
   .essay-header {
@@ -486,14 +500,14 @@ const statement = (() => {
   }
   .essay-label {
     display: block;
-    margin-bottom: 1rem;
+    margin-bottom: var(--rhythm-a);
   }
   .essay-title {
     font-size: var(--title-work); /* A1：散文題名統一尺度（原 clamp(1.6,3.2vw,2.2)→token） */
     font-weight: var(--fw-semibold); /* 亮房閱讀：報導式半粗標題 */
     line-height: var(--leading-title); /* 亮房閱讀題名略鬆，承段落重量（與暗房 --title-lead 的房間差） */
     letter-spacing: var(--title-tracking);
-    margin-bottom: 1.2rem;
+    margin-bottom: var(--rhythm-a);
     color: var(--text);
   }
   .essay-meta {
@@ -535,7 +549,7 @@ const statement = (() => {
     /* 導言＝閱讀室內部錨點（L5 read 例外准用 --step-1） */
     line-height: var(--leading-read);
     color: var(--text);
-    margin-bottom: 2rem;
+    margin-bottom: var(--rhythm-b);
   }
 
   /* 影像集 gallery 版面（.gallery-layout / .plates--gallery / .gallery-item*）已下沉到
@@ -545,7 +559,7 @@ const statement = (() => {
   /* 真實拍攝資料（半真化）：編輯說明行，中點分隔。 */
   .work__capture {
     grid-column: 1 / -1;
-    margin-top: 0.5rem;
+    margin-top: var(--rhythm-i);
     display: flex;
     flex-wrap: wrap;
     gap: 1.2rem;
@@ -568,7 +582,7 @@ const statement = (() => {
      鍵盤／觸控／滑鼠皆可，無 JS。綠＝可被啟動的訊號（hover／open，§4.1 白名單）。 */
   .work__exif {
     grid-column: 1 / -1;
-    margin-top: 0.7rem;
+    margin-top: var(--rhythm-i);
   }
   .work__exif > summary {
     list-style: none; /* 去掉原生三角 */
@@ -605,7 +619,7 @@ const statement = (() => {
     color: var(--accent);
   }
   .work__exif__row {
-    margin-top: 0.6rem;
+    margin-top: var(--rhythm-i);
     display: flex;
     flex-wrap: wrap;
     gap: 1.2rem;
@@ -652,7 +666,7 @@ const statement = (() => {
     display: block;
     max-width: var(--measure);
     margin-inline: auto;
-    padding-bottom: 0.8rem;
+    padding-bottom: var(--rhythm-i);
     border-bottom: 1px solid var(--line);
     color: var(--text-dim);
   }
@@ -714,7 +728,7 @@ const statement = (() => {
   .post-nav__rinfo {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: var(--rhythm-i);
     min-width: 0;
   }
   .post-nav__rtitle {
@@ -805,7 +819,7 @@ const statement = (() => {
     aspect-ratio: 4 / 3;
   }
   .post-nav:not(.post-nav--essay) .post-nav__rinfo {
-    margin-top: 0.7rem;
+    margin-top: var(--rhythm-i);
   }
   .post-nav:not(.post-nav--essay) .post-nav__rtitle {
     font-size: var(--step--1);

@@ -39,7 +39,7 @@ const themes = await safeFetch(THEMES_LIST);
               )}
               <h2 class="entry__title" style={t.cover ? undefined : 'margin-top:0'}>{t.title}</h2>
               {t.description && (
-                <p class="hero__sub" style="color:var(--text-dim);margin-top:0.6rem;max-width:46ch">
+                <p class="hero__sub" style="color:var(--text-dim);margin-top:var(--rhythm-i);max-width:46ch">
                   {t.description}
                 </p>
               )}

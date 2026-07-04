@@ -75,7 +75,7 @@ const cvTimeline = about?.cv
 
           {cvTimeline.length > 0 && (
             <div class="about-cv">
-              <h3 class="about-section-title label" style="margin-bottom: 2rem;">個人經歷 / Curriculum Vitae</h3>
+              <h3 class="about-section-title label" style="margin-bottom: var(--rhythm-b);">個人經歷 / Curriculum Vitae</h3>
               <ol class="cv-timeline">
                 {cvTimeline.map((entry, i) => {
                   // 年份只在「與上一筆不同」時顯示一次——時間脊的錨點。
@@ -110,9 +110,12 @@ const cvTimeline = about?.cv
 
 <style>
   .about-grid {
-    padding-block: var(--page-top);
-    /* 進門退一步：與各內頁同一口呼吸（--page-top） */
-    row-gap: 3rem;
+    /* 一縫一主（L12・v10）：標頭→內容縫由 margin-top 單獨擁有（全站 rhythm-c）；
+       底部保留 --page-top 作與訂閱框的間隔。 */
+    margin-top: var(--rhythm-c);
+    /* 底縫交給訂閱框 margin-top（L12），不再自帶。 */
+    padding-block: 0;
+    row-gap: var(--rhythm-b);
   }
   .about-aside {
     grid-column: 1 / -1;
@@ -133,7 +136,7 @@ const cvTimeline = about?.cv
     font-family: var(--font-title);
     font-size: var(--title-display); /* A1：作者名走立面大標尺度（原 clamp(1.8,4vw,2.8)→token） */
     font-weight: var(--fw-semibold); /* 亮房閱讀：報導式半粗 */
-    margin-bottom: 1.5rem;
+    margin-bottom: var(--rhythm-a);
     letter-spacing: var(--title-tracking);
   }
   .about-bio {
@@ -146,8 +149,8 @@ const cvTimeline = about?.cv
   .about-section-title {
     display: block;
     border-bottom: 1px solid var(--ink-15);
-    padding-bottom: 0.5rem;
-    margin-bottom: 1rem;
+    padding-bottom: var(--rhythm-i);
+    margin-bottom: var(--rhythm-a);
     width: 100%;
   }
 
@@ -197,7 +200,7 @@ const cvTimeline = about?.cv
     column-gap: 1.4rem;
     /* 時間脊：節點所在的左欄與內容欄之間一道髮絲縱線。 */
     padding-left: 0;
-    padding-bottom: 1.8rem;
+    padding-bottom: var(--rhythm-a);
   }
   .cv-event:last-child {
     padding-bottom: 0;
