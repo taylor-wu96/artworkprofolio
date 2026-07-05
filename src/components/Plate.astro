@@ -55,7 +55,7 @@ if (ok) {
 ---
 
 {ok && (
-  <span class:list={['plate', className]} style={style} data-reveal={reveal ? '' : undefined} transition:name={transitionName}>
+  <span class:list={['plate', className]} style={style} data-reveal={reveal ? '' : undefined} data-vt={transitionName ? '' : undefined} transition:name={transitionName}>
     <img
       class={imgClass}
       src={src}
