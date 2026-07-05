@@ -43,7 +43,7 @@ const newestSlug = [...works].sort(
   imageAlt="潮濕的質地 攝影檔案"
 >
   <section class="hero">
-    <Sketch sketchId="light-field" variant="hero" />
+    <Sketch sketchId="light-field" variant="hero" alt="互動光場——沉降的光點雲" />
     <span class="hero__index">攝影檔案 / Archive</span>
     <div class="hero__caption">
       <h1 class="hero__title">潮濕的質地</h1>
@@ -109,13 +109,14 @@ const newestSlug = [...works].sort(
                   )}
                 </div>
                 <a class="entry__plate" href={href} data-reveal>
+                  {/* alt 留空：同連結內的 h3 題名已是可及名稱，重複 alt 會被讀屏唸兩次 */}
                   {p.cover ? (
                     <Plate
                       image={p.cover}
                       class="entry__img"
                       width={1600}
                       sizes="(min-width: 720px) min(56rem, 60vw), 100vw"
-                      alt={p.title}
+                      alt=""
                       loading={i < 2 ? 'eager' : 'lazy'}
                       transitionName={isSketch ? undefined : `cover-${p.slug}`}
                     />

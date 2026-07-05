@@ -51,7 +51,8 @@ const cvTimeline = about?.cv
             />
           )}
           <div class="about-contact">
-            <h3 class="about-section-title label">聯絡與社群 / Contact</h3>
+            {/* h2：與姓名同級的區塊標題（heading-order——h3 出現在首個 h2 之前＝跳級） */}
+            <h2 class="about-section-title label">聯絡與社群 / Contact</h2>
             <ul class="contact-list">
               {about.contact?.map((c) => (
                 <li>
@@ -75,7 +76,7 @@ const cvTimeline = about?.cv
 
           {cvTimeline.length > 0 && (
             <div class="about-cv">
-              <h3 class="about-section-title label" style="margin-bottom: var(--rhythm-b);">個人經歷 / Curriculum Vitae</h3>
+              <h2 class="about-section-title label" style="margin-bottom: var(--rhythm-b);">個人經歷 / Curriculum Vitae</h2>
               <ol class="cv-timeline">
                 {cvTimeline.map((entry, i) => {
                   // 年份只在「與上一筆不同」時顯示一次——時間脊的錨點。

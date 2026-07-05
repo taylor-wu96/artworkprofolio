@@ -10,7 +10,10 @@
        原色。#1a1a18 對紙對比 ≈14:1（Marian Goodman 級炭黑），墨階由 color-mix 推導。 */
     --ink: #1a1a18;
     --ink-70: color-mix(in oklab, var(--ink) 70%, var(--paper));
-    --ink-45: color-mix(in oklab, var(--ink) 45%, var(--paper));
+    /* 45 階＝「輔助」層級名（歷史名）非字面混合值。v12 Y4 a11y 地板：原 45% 對紙
+       僅 ≈3:1，低於 AA 4.5:1（nav／meta／label 皆為正常字級的功能性文字）——
+       校至 59%（≈4.8:1，留抗鋸齒餘裕）。層級仍暗，但不再低於法定底線。 */
+    --ink-45: color-mix(in oklab, var(--ink) 59%, var(--paper));
     --ink-15: color-mix(in oklab, var(--ink) 15%, var(--paper));
 
     /* ---- 原色：暗房（圖錄・作品・3D）＋平行墨階 ------------------------- */
@@ -21,7 +24,8 @@
     --gallery: #0c0c0b;
     --gallery-ink: #ececea;
     --g-ink-70: color-mix(in oklab, var(--gallery-ink) 70%, var(--gallery));
-    --g-ink-45: color-mix(in oklab, var(--gallery-ink) 45%, var(--gallery));
+    /* 同上（v12 Y4 a11y 地板）：暗房 45% 對黑 ≈3:1 → 校至 56%（≈4.8:1）。 */
+    --g-ink-45: color-mix(in oklab, var(--gallery-ink) 56%, var(--gallery));
     --g-ink-20: color-mix(in oklab, var(--gallery-ink) 20%, var(--gallery));
     --hairline-dark: color-mix(in oklab, var(--gallery-ink) 14%, transparent);
     --hero-bg: var(--gallery);

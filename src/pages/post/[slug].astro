@@ -86,8 +86,9 @@ const excerpt = (() => {
 })();
 const ogImg = ogImageUrl(post.cover);
 
-// 放映模式的策展論述：作品陳述首段（完整，不截斷）。放映時可呼出。無則不掛。
-const statement = (() => {
+// 放映模式的策展論述：牆語優先（作者的一句話），無則回退作品陳述首段。無則不掛。
+const wallText = (post.wallText ?? '').trim() || null;
+const statement = wallText ?? (() => {
   if (!Array.isArray(post.body)) return null;
   for (const blk of post.body) {
     if (blk?._type === 'block' && Array.isArray(blk.children)) {
@@ -116,7 +117,8 @@ const statement = (() => {
       <div class="essay-layout" data-reveal data-read-progress>
         <header class="essay-header">
           <span class="label essay-label">{labelName}</span>
-          <h2 class="essay-title">{post.title}</h2>
+          {/* h1：本頁主標（a11y page-has-heading-one——樣式走 class，不受層級影響） */}
+          <h1 class="essay-title">{post.title}</h1>
           <div class="essay-meta">
             <span>{fmtDate(post.publishedAt)}</span>
             {readingMinutes && <span>約 {readingMinutes} 分鐘</span>}
@@ -182,6 +184,7 @@ const statement = (() => {
                   </a>
                 )}
               </div>
+              {wallText && <p class="work__wall">{wallText}</p>}
             </figcaption>
           </figure>
         ) : (
@@ -199,6 +202,7 @@ const statement = (() => {
                 </a>
               )}
             </div>
+            {wallText && <p class="work__wall">{wallText}</p>}
           </header>
         )}
 
@@ -282,6 +286,7 @@ const statement = (() => {
               </a>
             )}
           </div>
+          {wallText && <p class="work__wall">{wallText}</p>}
           {/* S1 誠實化：有真座標/年份才顯示資料條，否則沉默（不捏造觀看痕跡）。 */}
           {sig.real && (
             <p class="data-strip work__data">

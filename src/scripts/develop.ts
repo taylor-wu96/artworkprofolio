@@ -43,27 +43,29 @@ function srcOf(img: HTMLImageElement): string {
   return img.currentSrc || img.src;
 }
 
-/** 載入完成即標記（無儀式路徑；未完成則等 load）。 */
-function markLoaded(img: HTMLImageElement) {
-  if (img.complete && img.naturalWidth) {
-    img.classList.add('is-loaded');
-  } else {
-    const done = () => img.classList.add('is-loaded');
-    img.addEventListener('load', done, { once: true });
-    img.addEventListener('error', done, { once: true });
+/** 載入一結束就執行 fn——成功或失敗皆算結束。
+ *  注意不檢查 naturalWidth：已 error 的影像 complete=true、naturalWidth=0，
+ *  此時 load/error 都不會再發火——若把它推去等事件＝永久隱形（黑圖）。
+ *  失敗也要顯（alt 文字勝於看不見的洞）。 */
+function whenSettled(img: HTMLImageElement, fn: () => void) {
+  if (img.complete) fn();
+  else {
+    img.addEventListener('load', fn, { once: true });
+    img.addEventListener('error', fn, { once: true });
   }
+}
+
+/** 無儀式路徑：載入結束即標記。 */
+function markLoaded(img: HTMLImageElement) {
+  whenSettled(img, () => img.classList.add('is-loaded'));
 }
 
 /** 儀式路徑：確保「opacity:0 已被繪製過」再標記，讓 crossfade 必然可感。 */
 function develop(img: HTMLImageElement) {
   remember(srcOf(img));
-  const start = () =>
-    requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add('is-loaded')));
-  if (img.complete && img.naturalWidth) start();
-  else {
-    img.addEventListener('load', start, { once: true });
-    img.addEventListener('error', start, { once: true });
-  }
+  whenSettled(img, () =>
+    requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add('is-loaded')))
+  );
 }
 
 export function init() {
@@ -85,12 +87,15 @@ export function init() {
     imgs.forEach((img) => {
       const plate = img.closest('.plate');
       const r = plate?.getBoundingClientRect();
+      // 零矩形＝layout 尚未成立（隱藏容器／凍結分頁）——安全劣化：直接即顯。
+      // 失敗模式的取捨：寧可少一次儀式，不可讓影像等一個永不發火的 IO（黑圖）。
+      const noLayout = !r || (r.width === 0 && r.height === 0);
       const inView = !!r && r.top < innerHeight && r.bottom > 0;
       // LCP 豁免＝eager 且首屏可見；VT 豁免只給「參與 morph」的板（換頁＋視口內）。
       const eager = img.getAttribute('loading') === 'eager' && inView;
       const vt = navigated && !!plate?.hasAttribute('data-vt') && inView;
 
-      if (reduce || eager || vt || seen.has(srcOf(img))) markLoaded(img);
+      if (reduce || noLayout || eager || vt || seen.has(srcOf(img))) markLoaded(img);
       else ceremony.push(img);
     });
 
