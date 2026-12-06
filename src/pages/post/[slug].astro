@@ -92,8 +92,9 @@ const excerpt = (() => {
 })();
 const ogImg = ogImageUrl(post.cover);
 
-// 放映模式的策展論述：作品陳述首段（完整，不截斷）。放映時可呼出。無則不掛。
-const statement = (() => {
+// 放映模式的策展論述：牆語優先（作者的一句話），無則回退作品陳述首段。無則不掛。
+const wallText = (post.wallText ?? '').trim() || null;
+const statement = wallText ?? (() => {
   if (!Array.isArray(post.body)) return null;
   for (const blk of post.body) {
     if (blk?._type === 'block' && Array.isArray(blk.children)) {
@@ -122,7 +123,8 @@ const statement = (() => {
       <div class="essay-layout">
         <header class="essay-header">
           <span class="label essay-label">{labelName}</span>
-          <h2 class="essay-title">{post.title}</h2>
+          {/* h1：本頁主標（a11y page-has-heading-one——樣式走 class，不受層級影響） */}
+          <h1 class="essay-title">{post.title}</h1>
           <div class="essay-meta">
             <span>{fmtDate(post.publishedAt)}</span>
             {readingMinutes && <span>約 {readingMinutes} 分鐘</span>}
@@ -143,6 +145,7 @@ const statement = (() => {
             width={1600}
             full={2400}
             zoomable
+            loading="eager"
             sizes="(min-width: 720px) 40rem, 100vw"
             alt={post.title}
             transitionName={`cover-${slug}`}
@@ -174,6 +177,7 @@ const statement = (() => {
               full={2600}
               zoomable
               reveal
+              loading="eager"
               sizes="(min-width: 720px) 60vh, 100vw"
               alt={post.title}
               transitionName={`cover-${slug}`}
@@ -192,6 +196,7 @@ const statement = (() => {
                     </a>
                   )}
                 </div>
+                {wallText && <p class="work__wall">{wallText}</p>}
               </CapTag>
               {coverIsFirst && (
                 <div class="gallery-item__aside">
@@ -219,6 +224,7 @@ const statement = (() => {
                 </a>
               )}
             </div>
+            {wallText && <p class="work__wall">{wallText}</p>}
           </header>
         )}
 
@@ -244,7 +250,7 @@ const statement = (() => {
         )}
 
         {post.body && (
-          <div class="prose" style="margin-bottom: clamp(3rem, 8vh, 6rem);">
+          <div class="prose">
             <PortableText value={post.body} components={{ type: { image: PortableImage }, mark: { sidenote: Sidenote } }} />
           </div>
         )}
@@ -299,6 +305,7 @@ const statement = (() => {
               </a>
             )}
           </div>
+          {wallText && <p class="work__wall">{wallText}</p>}
           {captureMeta.length > 0 && (
             <p class="work__capture">
               {captureMeta.map((m) => <span>{m}</span>)}
@@ -325,6 +332,7 @@ const statement = (() => {
             full={2600}
             zoomable
             reveal
+            loading="eager"
             sizes="100vw"
             alt={post.title}
             transitionName={`cover-${slug}`}
@@ -414,38 +422,43 @@ const statement = (() => {
   @layer pages {
     /* 拍攝參數／EXIF 在影像之下，於 12 欄內安靜成檔案註腳。 */
     .work__filemeta {
-      margin-bottom: clamp(2.5rem, 7vh, 5rem);
+      /* 一縫一主（L12・v10）：下縫交給後續區塊（prose margin-top b／序列 margin-top c）。 */
+      margin-bottom: 0;
       align-items: start;
+    }
+    .gallery-layout .prose {
+      margin-top: var(--rhythm-b);
     }
 
     /* 散文專屬精緻排版 */
     .essay-layout {
       max-width: var(--measure);
       margin: 0 auto;
-      padding-block: clamp(3rem, 8vh, 6rem);
+      /* 底縫交給訂閱框 margin-top（L12）。 */
+      padding-block: var(--rhythm-c) 0;
     }
     /* 報導者式編輯標頭：靠左、與內文同軸，下緣髮絲分隔。 */
     .essay-header {
       text-align: left;
-      margin-bottom: clamp(2.5rem, 7vh, 4.5rem);
-      padding-bottom: clamp(1.5rem, 4vh, 2.4rem);
+      margin-bottom: var(--rhythm-b);
+      padding-bottom: var(--rhythm-a);
       border-bottom: 1px solid var(--line);
     }
     .essay-label {
       display: block;
-      margin-bottom: 1rem;
+      margin-bottom: var(--rhythm-a);
     }
     .essay-title {
-      font-size: clamp(1.6rem, 3.2vw, 2.2rem); /* v2.2 收斂 */
+      font-size: var(--title-work); /* A1：散文題名統一尺度（原 clamp(1.6,3.2vw,2.2)→token） */
       font-weight: var(--fw-semibold); /* 亮房閱讀：報導式半粗標題 */
-      line-height: 1.25;
-      letter-spacing: -0.015em;
-      margin-bottom: 1.2rem;
+      line-height: var(--leading-title); /* 亮房閱讀題名略鬆，承段落重量（與暗房 --title-lead 的房間差） */
+      letter-spacing: var(--title-tracking);
+      margin-bottom: var(--rhythm-a);
       color: var(--text);
     }
     .essay-meta {
-      font-size: 0.78rem;
-      letter-spacing: 0.06em;
+      font-size: var(--step--1);
+      letter-spacing: var(--track-ui);
       text-transform: uppercase;
       color: var(--text-dim);
       display: flex;
@@ -463,24 +476,25 @@ const statement = (() => {
     /* essay-cover 套在 Plate 外層 .plate（子元件，不帶本檔 scope）→ 用 :global。 */
     :global(.essay-cover) {
       width: 100%;
-      margin-bottom: clamp(3rem, 8vh, 5rem);
+      margin-bottom: var(--rhythm-c);
       /* v8：不再替作品描邊框——白盒子裡作品自己成立。 */
     }
 
     .prose--essay {
       font-family: var(--font-read);
       font-size: var(--read-size);
-      line-height: 1.85;
+      line-height: var(--leading-read);
       color: var(--text-body); /* 亮房長文實墨對比（與 .prose 同步，承導言重量）*/
-      letter-spacing: 0.01em;
+      letter-spacing: var(--track-hair);
     }
     /* 導言（lead）：開場段落略大、實墨、行高更鬆，承擔開場重量。
        用 :global——段落由 PortableText 子元件輸出，不帶本檔的 scope 屬性。 */
     :global(.prose--essay > p:first-of-type) {
-      font-size: 1.28rem;
-      line-height: 1.8;
+      font-size: var(--step-1);
+      /* 導言＝閱讀室內部錨點（L5 read 例外准用 --step-1） */
+      line-height: var(--leading-read);
       color: var(--text);
-      margin-bottom: 2rem;
+      margin-bottom: var(--rhythm-b);
     }
 
     /* 影像集 gallery 版面（.gallery-layout / .plates--gallery / .gallery-item*）已下沉到
@@ -490,12 +504,12 @@ const statement = (() => {
     /* 真實拍攝資料（半真化）：編輯說明行，中點分隔。 */
     .work__capture {
       grid-column: 1 / -1;
-      margin-top: 0.5rem;
+      margin-top: var(--rhythm-i);
       display: flex;
       flex-wrap: wrap;
       gap: 1.2rem;
       font-size: var(--step--2);
-      letter-spacing: 0.04em;
+      letter-spacing: var(--track-hair);
       color: var(--text-dim);
     }
     .work__capture span {
@@ -513,7 +527,7 @@ const statement = (() => {
        鍵盤／觸控／滑鼠皆可，無 JS。綠＝可被啟動的訊號（hover／open，§4.1 白名單）。 */
     .work__exif {
       grid-column: 1 / -1;
-      margin-top: 0.7rem;
+      margin-top: var(--rhythm-i);
     }
     .work__exif > summary {
       list-style: none; /* 去掉原生三角 */
@@ -529,7 +543,7 @@ const statement = (() => {
     .work__exif__hint {
       font-family: var(--font-mono);
       font-size: var(--step--2);
-      letter-spacing: 0.12em;
+      letter-spacing: var(--track-label);
       text-transform: uppercase;
       color: var(--text-dim);
       transition: color var(--dur-fast) var(--ease);
@@ -550,14 +564,14 @@ const statement = (() => {
       color: var(--accent);
     }
     .work__exif__row {
-      margin-top: 0.6rem;
+      margin-top: var(--rhythm-i);
       display: flex;
       flex-wrap: wrap;
       gap: 1.2rem;
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
       font-size: var(--step--2);
-      letter-spacing: 0.06em;
+      letter-spacing: var(--track-ui);
       color: var(--text-muted);
     }
     .work__exif__row span {
@@ -582,7 +596,8 @@ const statement = (() => {
       display: block;
       max-width: min(100%, 62rem);
       margin-inline: auto;
-      margin-block: clamp(2.5rem, 8vh, 6rem) clamp(3rem, 10vh, 7rem);
+      /* 單件敬畏的呼吸＝章節停頓（L4 c 檔）。 */
+      margin-block: var(--rhythm-c);
     }
     /* 陳述置中——單一作品的旁白，落在影像正下方的中軸。 */
     .artwork-statement {
@@ -590,19 +605,19 @@ const statement = (() => {
     }
     /* 其他視圖：次要區塊，髮絲標頭分隔，刻意更安靜、更小。 */
     .artwork-plates {
-      margin-top: clamp(3.5rem, 10vh, 7rem);
+      margin-top: var(--rhythm-c);
     }
     .artwork-plates__label {
       display: block;
       max-width: var(--measure);
       margin-inline: auto;
-      padding-bottom: 0.8rem;
+      padding-bottom: var(--rhythm-i);
       border-bottom: 1px solid var(--line);
       color: var(--text-dim);
     }
     .artwork-plates .plates {
-      margin-top: clamp(2rem, 6vh, 4rem);
-      gap: clamp(2rem, 6vh, 4rem);
+      margin-top: var(--rhythm-b);
+      gap: var(--rhythm-b);
     }
     /* 附圖不撐滿——維持次要、留白多於主影像，視覺層級清楚低於 hero。 */
     .artwork-plates .plates :global(.plate) {
@@ -612,8 +627,8 @@ const statement = (() => {
 
     /* ---- 檔案動線：related + 上下篇（語意 token → 隨房間自動換色）-------- */
     .post-nav {
-      margin-top: clamp(4rem, 12vh, 8rem);
-      padding-top: clamp(1.6rem, 4vh, 2.4rem);
+      margin-top: var(--rhythm-c);
+      padding-top: var(--rhythm-b);
       border-top: 1px solid var(--line);
     }
     .post-nav--essay {
@@ -622,14 +637,14 @@ const statement = (() => {
     }
     .post-nav__label {
       display: block;
-      margin-bottom: clamp(1.4rem, 3vh, 2rem);
+      margin-bottom: var(--rhythm-a);
       color: var(--text-dim);
     }
 
     /* related —— 預設＝閱讀（亮房）的編輯式清單：小固定縮圖＋標題，文字優先。 */
     .post-nav__related {
       list-style: none;
-      margin: 0 0 clamp(2.4rem, 6vh, 3.6rem);
+      margin: 0 0 var(--rhythm-b);
       padding: 0;
     }
     .post-nav__item a {
@@ -657,7 +672,7 @@ const statement = (() => {
     .post-nav__rinfo {
       display: flex;
       flex-direction: column;
-      gap: 0.35rem;
+      gap: var(--rhythm-i);
       min-width: 0;
     }
     .post-nav__rtitle {
@@ -670,7 +685,7 @@ const statement = (() => {
     }
     .post-nav__rkind {
       font-size: var(--step--2);
-      letter-spacing: 0.08em;
+      letter-spacing: var(--track-ui);
       text-transform: uppercase;
       color: var(--text-dim);
     }
@@ -699,7 +714,7 @@ const statement = (() => {
     }
     .post-nav__dir {
       font-size: var(--step--2);
-      letter-spacing: 0.12em;
+      letter-spacing: var(--track-label);
       text-transform: uppercase;
       color: var(--text-dim);
     }
@@ -710,7 +725,7 @@ const statement = (() => {
     }
     .post-nav__name {
       font-size: var(--step-1);
-      line-height: 1.3;
+      line-height: var(--leading-title);
       color: var(--text-muted);
     }
     .post-nav__step:hover {
@@ -738,7 +753,7 @@ const statement = (() => {
       aspect-ratio: 4 / 3;
     }
     .post-nav:not(.post-nav--essay) .post-nav__rinfo {
-      margin-top: 0.7rem;
+      margin-top: var(--rhythm-i);
     }
     .post-nav:not(.post-nav--essay) .post-nav__rtitle {
       font-size: var(--step--1);

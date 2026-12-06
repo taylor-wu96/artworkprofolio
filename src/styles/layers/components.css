@@ -7,38 +7,60 @@
   .archive {
     list-style: none;
     padding: 0;
+    /* 一縫一主（L12・v10）：標頭→內容的縫由此 margin-top 單獨擁有＝全站同值。 */
+    margin-top: var(--rhythm-c);
+  }
+
+  /* 首項的內部頂距歸零——縫已由 .archive 擁有，不再疊加（L12）。
+     年份線（border-top）仍在，落在縫的正底。 */
+  .archive > li:first-child .year-marker,
+  .archive > .entry:first-child {
+    padding-top: 0;
+  }
+
+  /* 尾項底距歸零（L12）：檔案→訂閱框的縫由訂閱框單獨擁有，不與條目內距疊加。 */
+  .archive > .entry:last-child {
+    padding-bottom: 0;
   }
 
   .year-marker {
     grid-column: 1 / -1;
-    padding-block: clamp(2rem, 5vh, 3.5rem) 0.8rem;
+    padding-block: var(--rhythm-b) var(--rhythm-i);
     font-size: var(--step-1);
-    font-weight: 500;
+    font-weight: var(--fw-medium);
     color: var(--text-muted);
     border-top: 1px solid var(--line);
   }
 
   .entry {
-    padding-block: clamp(1.8rem, 5vh, 3.5rem);
+    padding-block: var(--rhythm-b);
   }
 
   .entry__meta {
     grid-column: 1 / -1;
+    order: 2;
+    /* A4 降噪（v7）：mobile 堆疊序讓「影像＋題名」先到，資料退到其下——影像的存在感
+       高於資料（DESIGN §5、參照站的安靜 metadata）。桌機 sticky 側欄不受影響（見 ≥720）。 */
     display: flex;
-    gap: 1.2rem;
+    flex-wrap: wrap;
+    /* 不再擠成一長行：換行成安靜的註腳 */
+    gap: var(--rhythm-i) 1rem;
+    /* 收緊間距，退成 whisper */
     align-items: baseline;
-    margin-bottom: 1.2rem;
+    margin-top: var(--rhythm-a);
   }
 
   .entry__plate {
     grid-column: 1 / -1;
+    order: 1;
+    /* A4：影像＋題名先於資料（mobile 堆疊序） */
     display: block;
   }
 
   .entry__num {
     font-variant-numeric: tabular-nums;
     font-size: var(--step--2);
-    letter-spacing: 0.14em;
+    letter-spacing: var(--track-label);
     color: var(--text-dim);
   }
 
@@ -47,7 +69,7 @@
   .entry__wip {
     font-variant-numeric: tabular-nums;
     font-size: var(--step--2);
-    letter-spacing: 0.14em;
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--accent);
   }
@@ -55,7 +77,7 @@
   /* 互動作品標記：等寬 dim，克制——「最新/進行中」的綠已足夠，此處不再加綠。 */
   .entry__live {
     font-family: var(--font-mono);
-    letter-spacing: 0.1em;
+    letter-spacing: var(--track-ui);
     color: var(--text-muted);
   }
 
@@ -68,14 +90,14 @@
   .entry__themes span,
   .entry__themes a {
     font-size: var(--step--2);
-    letter-spacing: 0.06em;
+    letter-spacing: var(--track-ui);
     text-transform: uppercase;
     color: var(--text-dim);
   }
 
   /* 主題＝可橫向跳轉的 facet：hover 觸碰的生機（DESIGN §4.1 白名單）。 */
   .entry__themes a {
-    transition: color var(--dur-fast) var(--ease);
+    transition: color var(--dur) var(--ease);
   }
 
   .entry__themes a:hover {
@@ -88,12 +110,14 @@
   }
 
   .entry__title {
-    margin-top: 1rem;
-    font-size: var(--step-2);
-    /* v2.2 收斂 */
+    margin-top: var(--rhythm-a);
+    font-family: var(--font-title);
+    /* A1：圖錄條目題名走單件尺度（原 --step-2 固定值→token，隨視口流動） */
+    font-size: var(--title-work);
     font-weight: var(--fw-regular);
     /* 暗房圖錄條目：展覽輕量 */
-    letter-spacing: -0.01em;
+    line-height: var(--title-lead);
+    letter-spacing: var(--title-tracking);
   }
 
   .entry__placeholder {
@@ -105,15 +129,18 @@
     justify-content: center;
     color: var(--text-dim);
     font-size: var(--step--2);
-    letter-spacing: 0.14em;
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
   }
 
   @media (min-width: 720px) {
     .entry__meta {
       grid-column: 1 / 4;
+      order: 0;
+      /* 桌機還原原序：sticky 側欄，不吃 mobile 的影像先到堆疊 */
       flex-direction: column;
       gap: 0.6rem;
+      margin-top: 0;
       margin-bottom: 0;
       position: sticky;
       top: 5rem;
@@ -137,7 +164,7 @@
   /* .series-thread {
     list-style: none;
     padding: 0;
-    margin-top: clamp(1.5rem, 4vh, 3rem);
+    margin-top: var(--rhythm-b);
   }
   .series-link {
     position: relative;
@@ -183,7 +210,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    padding-block: clamp(1.3rem, 3.5vh, 2.2rem);
+    padding-block: var(--rhythm-a);
     border-bottom: 1px solid var(--line);
   }
 
@@ -202,30 +229,30 @@
   .series-link__n {
     font-size: var(--step-1);
     color: var(--text);
-    letter-spacing: 0.04em;
+    letter-spacing: var(--track-hair);
   }
 
   .series-link__count {
     font-size: var(--step--2);
-    letter-spacing: 0.12em;
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--text-dim);
   }
 
   .series-link__title {
-    font-size: clamp(1.2rem, 2.4vw, 1.6rem);
+    font-size: var(--title-work);
     font-weight: var(--fw-regular);
     /* 暗房展覽輕量 */
-    letter-spacing: -0.01em;
+    letter-spacing: var(--title-tracking);
     color: var(--text);
   }
 
   .series-link__desc {
     display: block;
-    margin-top: 0.4rem;
+    margin-top: var(--rhythm-i);
     max-width: var(--measure);
-    font-size: 0.9rem;
-    line-height: 1.7;
+    font-size: var(--step--1);
+    line-height: var(--leading-caption);
     color: var(--text-dim);
   }
 
@@ -242,7 +269,7 @@
     border: 1px solid var(--line);
     color: var(--text-dim);
     font-size: var(--step--2);
-    letter-spacing: 0.14em;
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
   }
 
@@ -273,28 +300,29 @@
   }
 
   .work__header {
-    margin-top: clamp(1rem, 4vh, 3rem);
-    margin-bottom: clamp(1rem, 4vh, 3rem);
+    margin-top: var(--rhythm-b);
+    margin-bottom: var(--rhythm-b);
   }
 
   .work__title {
     grid-column: 1 / -1;
-    margin-top: 0.4rem;
+    margin-top: var(--rhythm-i);
     font-family: var(--font-title);
-    /* 英數→Helvetica，中文→明體（creator 回饋 2026-06-30） */
-    font-size: clamp(1.6rem, 3vw, 2.1rem);
-    line-height: 1.15;
-    letter-spacing: 0.01em;
+    /* 英數→Helvetica，中文→明體（v8 這一輪維持明體；字重沿用 .display 的房間字重） */
+    font-size: var(--title-work);
+    /* A1：作品內頁題名統一尺度（原 clamp(1.6,3vw,2.1)→token） */
+    line-height: var(--title-lead);
+    letter-spacing: var(--title-tracking);
   }
 
   .work__meta {
     grid-column: 1 / -1;
-    margin-top: 1rem;
+    margin-top: var(--rhythm-a);
     display: flex;
     flex-wrap: wrap;
     gap: 1rem;
     font-size: var(--step--1);
-    letter-spacing: 0.06em;
+    letter-spacing: var(--track-ui);
     text-transform: uppercase;
     color: var(--text-dim);
   }
@@ -313,9 +341,21 @@
     }
   }
 
+  /* 牆語（v12 Y4）：作品層唯一一句作者的話——宋體的體溫、ui 檔的克制。
+     可空：欄位空則整行不渲染（尊嚴空狀態，同 EXIF 前例）。 */
+  .work__wall {
+    grid-column: 1 / -1;
+    margin-top: var(--rhythm-a);
+    max-width: var(--measure);
+    font-family: var(--font-read);
+    font-size: var(--step-0);
+    line-height: var(--leading-caption);
+    color: var(--text);
+  }
+
   .work__cover {
     width: 100%;
-    margin-bottom: clamp(2rem, 6vh, 4rem);
+    margin-bottom: var(--rhythm-b);
   }
 
   /* 長文：宋體內文、舒適行高與段距、窄 measure（亮房；暗房作品描述亦共用）。 */
@@ -323,7 +363,7 @@
     max-width: var(--measure);
     font-family: var(--font-read);
     font-size: var(--read-size);
-    line-height: 1.8;
+    line-height: var(--leading-read);
     /* 中文舒適行高 */
     color: var(--text-body);
     /* 亮房實墨／暗房軟白（DESIGN §6 閱讀對比）*/
@@ -335,12 +375,12 @@
 
   .prose img {
     width: 100%;
-    margin-block: clamp(2rem, 6vh, 4rem);
+    margin-block: var(--rhythm-b);
   }
 
   /* 圖說系統：與圖錄編號語言一致的無襯線小字。 */
   .prose figure {
-    margin-block: clamp(2rem, 6vh, 4rem);
+    margin-block: var(--rhythm-b);
   }
 
   .prose figure img {
@@ -348,12 +388,12 @@
   }
 
   .prose figcaption {
-    margin-top: 0.7rem;
+    margin-top: var(--rhythm-i);
     font-family: var(--font-ui);
-    font-size: 0.8rem;
-    letter-spacing: 0.04em;
+    font-size: var(--step--1);
+    letter-spacing: var(--track-hair);
     color: var(--text-dim);
-    line-height: 1.5;
+    line-height: var(--leading-ui);
   }
 
   /* 標題用無襯線，在宋體內文中製造「呼吸點」與節奏對比。 */
@@ -363,17 +403,19 @@
     font-weight: var(--fw-semibold);
     /* 段落頭半粗：長文裡清晰可掃描 */
     color: var(--text);
-    letter-spacing: -0.005em;
+    letter-spacing: var(--title-tracking);
   }
 
+  /* 閱讀室內部錨點（L5 read 例外准用 --step-1）：h2 明確錨、h3 與內文同尺寸
+     靠無襯線＋半粗分層（Foam 式克制——層級不靠再放大）。 */
   .prose h2 {
-    font-size: 1.2rem;
-    margin-top: 2rem;
+    font-size: var(--step-1);
+    margin-top: var(--rhythm-b);
   }
 
   .prose h3 {
-    font-size: 1.05rem;
-    margin-top: 1.6rem;
+    font-size: var(--read-size);
+    margin-top: var(--rhythm-a);
   }
 
   /* 內文連結＝墨色字＋地衣綠下緣細線；hover 整體轉綠（v2.2：綠回到內文，
@@ -381,8 +423,8 @@
   .prose a {
     color: var(--text);
     border-bottom: 1px solid var(--accent);
-    transition: color var(--dur-fast) var(--ease),
-      border-color var(--dur-fast) var(--ease);
+    transition: color var(--dur) var(--ease),
+      border-color var(--dur) var(--ease);
   }
 
   .prose a:hover {
@@ -392,12 +434,12 @@
 
   /* 抽言（pull quote）：大宋體、墨色短左線，左右留白。 */
   .prose blockquote {
-    margin-block: clamp(2rem, 6vh, 3.5rem);
+    margin-block: var(--rhythm-b);
     margin-inline: 0;
     padding-left: 1.4rem;
     border-left: 2px solid var(--text);
     font-size: var(--step-1);
-    line-height: 1.7;
+    line-height: var(--leading-caption);
     color: var(--text);
   }
 
@@ -406,7 +448,7 @@
     border: none;
     width: 3.5rem;
     height: 1px;
-    margin: clamp(2.5rem, 7vh, 4rem) auto;
+    margin: var(--rhythm-b) auto;
     background: var(--text-dim);
   }
 
@@ -437,10 +479,10 @@
 
   .sidenote__body {
     font-family: var(--font-ui);
-    font-size: 0.78rem;
-    line-height: 1.5;
+    font-size: var(--step--1);
+    line-height: var(--leading-ui);
     color: var(--text-dim);
-    letter-spacing: 0.01em;
+    letter-spacing: var(--track-hair);
   }
 
   .sidenote__body::before {
@@ -471,10 +513,10 @@
 
   /* ---- 影像集（不裁切、單欄為主、大量留白）--------------------------- */
   .plates {
-    margin-top: clamp(2rem, 6vh, 4rem);
+    margin-top: var(--rhythm-b);
     display: grid;
     grid-template-columns: 1fr;
-    gap: clamp(2rem, 6vh, 4rem);
+    gap: var(--rhythm-b);
   }
 
   .plates figure {
@@ -482,26 +524,27 @@
   }
 
   .plates figcaption {
-    margin-top: 0.7rem;
-    font-size: 0.78rem;
+    margin-top: var(--rhythm-i);
+    font-size: var(--step--1);
     color: var(--text-dim);
-    letter-spacing: 0.04em;
+    letter-spacing: var(--track-hair);
   }
 
   /* ---- 空狀態（檔案尚未建立）----------------------------------------- */
   .empty {
     grid-column: 1 / -1;
-    padding-block: clamp(3rem, 10vh, 7rem);
+    /* 底縫交給訂閱框 margin-top（L12）。 */
+    padding-block: var(--rhythm-c) 0;
     color: var(--text-dim);
-    font-size: 0.95rem;
+    font-size: var(--step-0);
     max-width: var(--measure);
   }
 
   /* ---- 頁尾 ------------------------------------------------------------ */
   .site-footer {
     border-top: 1px solid var(--line);
-    margin-top: clamp(3rem, 8vh, 6rem);
-    padding-block: 2.5rem clamp(2.5rem, 6vh, 4rem);
+    margin-top: var(--rhythm-c);
+    padding-block: var(--rhythm-b);
   }
 
   .site-footer__inner {
@@ -510,7 +553,7 @@
     justify-content: space-between;
     gap: 1rem;
     font-size: var(--step--2);
-    letter-spacing: 0.1em;
+    letter-spacing: var(--track-ui);
     text-transform: uppercase;
     color: var(--text-dim);
   }

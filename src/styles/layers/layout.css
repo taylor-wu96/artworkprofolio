@@ -18,16 +18,16 @@
     align-items: baseline;
     justify-content: space-between;
     gap: var(--space-md);
-    padding-block: 1.1rem;
+    padding-block: var(--rhythm-a);
     /* 下緣分隔線移除（creator 回饋 2026-06-30）：Tillmans/Porodina 式無框。
        捲動時的分離交給 --header-bg 半透明底 + backdrop blur，不靠線。 */
   }
 
   .brand {
-    font-size: 0.82rem;
-    letter-spacing: 0.16em;
+    font-size: var(--step--1);
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
   }
 
   .nav {
@@ -37,7 +37,7 @@
 
   .nav a {
     font-size: var(--step--2);
-    letter-spacing: 0.14em;
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--text-dim);
     padding-bottom: 2px;
@@ -107,16 +107,16 @@
     font-size: var(--hero-title);
     font-weight: var(--fw-regular);
     /* hero 恆為暗房展覽：輕量大字 */
-    letter-spacing: -0.01em;
-    line-height: 1.04;
+    letter-spacing: var(--title-tracking);
+    line-height: var(--leading-display);
     mix-blend-mode: difference;
     /* 讓字隨光場明暗自適應，仍只用紙/墨 */
   }
 
   .hero__sub {
-    margin-top: 0.8rem;
+    margin-top: var(--rhythm-i);
     max-width: 42ch;
-    font-size: 0.92rem;
+    font-size: var(--step-0);
     color: color-mix(in oklab, var(--paper) 72%, transparent);
   }
 
@@ -144,7 +144,7 @@
   .hero__enter-label {
     font-family: var(--font-mono);
     font-size: var(--step--2);
-    letter-spacing: 0.2em;
+    letter-spacing: var(--track-wide);
     text-transform: uppercase;
   }
 
@@ -170,8 +170,10 @@
        ③ 以字級撐出 figure/ground：題名放大、眉標縮小加寬字距；灰度拉開層級。
      重複母題＝一道安靜的髮絲豎線（題名三聯式與指路共用），克制到近乎留白。 */
   .section-head {
-    padding-block: clamp(2rem, 5vh, 3.5rem) clamp(1.8rem, 4.5vh, 3rem);
-    /* 底線移除（creator 回饋 2026-06-30）：分離交給留白，不靠線。間距收緊：原版過寬。 */
+    padding-block: var(--rhythm-b) 0;
+    /* 一縫一主（L12・v10）：標頭吐出下縫的擁有權——標頭→內容的縫一律由內容塊
+       的 margin-top（--rhythm-c）單獨擁有。原 padding-bottom b 與內容 margin-top
+       疊加＝同站四種接縫總距（4.8–11.5rem）的病灶根源。 */
   }
 
   /* 頁內錨點跳轉（首頁 #works）留位：黏性 .site-header 不蓋住被跳到的標頭
@@ -183,7 +185,7 @@
   /* 眉標：展牆左上角的編目號。極小、寬字距、最淡——只定位，不爭焦點。 */
   .section-head__label {
     grid-column: 1 / -1;
-    letter-spacing: 0.3em;
+    letter-spacing: var(--track-wide);
   }
 
   /* 題名：展牆題名的存在感——放大但維持暗房輕量（400），靠尺寸與字距而非粗細。
@@ -191,12 +193,13 @@
      可比內頁題名更有份量；捲到下方印樣台後焦點自然交還影像）。 */
   .section-head__title {
     grid-column: 1 / -1;
-    margin-top: clamp(1rem, 2.6vh, 1.7rem);
+    margin-top: var(--rhythm-a);
     font-family: var(--font-title);
-    /* 英數→Helvetica，中文→明體 */
-    font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+    /* 英數→Helvetica，中文→明體（v8 這一輪維持明體；見 tokens --font-title 合併註記） */
+    font-size: var(--title-display);
+    /* A1：立面大標統一尺度（原 clamp(1.7,3.2vw,2.3)→token） */
     font-weight: var(--fw-regular);
-    line-height: 1.18;
+    line-height: var(--leading-title);
     letter-spacing: 0.06em;
     /* 明體 CJK 加 0.06em 字距＝展覽的從容呼吸（不靠粗細，靠尺寸與間距） */
   }
@@ -204,30 +207,30 @@
   /* 策展短語：一句「門後是什麼」。小、軟灰、行高鬆——退成題名的註腳，不與之競爭。 */
   .section-head__lede {
     grid-column: 1 / -1;
-    margin-top: clamp(1rem, 2.4vh, 1.5rem);
+    margin-top: var(--rhythm-a);
     max-width: 32em;
     color: var(--text-muted);
     font-size: var(--step-0);
-    line-height: 1.7;
+    line-height: var(--leading-caption);
   }
 
   /* 三道門指路（G1）：作品·影像·系列彼此看得見，當前實墨、其餘最淡。明顯下沉成安靜的
      次級導覽——大留白拉開、無詞間線（不靠線，靠留白）。 */
   .section-cross {
     grid-column: 1 / -1;
-    margin-top: clamp(1.2rem, 2.6vh, 1.8rem);
+    margin-top: var(--rhythm-a);
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: clamp(1.1rem, 2vw, 1.5rem);
     font-size: var(--step--2);
-    letter-spacing: 0.2em;
+    letter-spacing: var(--track-wide);
     text-transform: uppercase;
   }
 
   .section-cross a {
     color: var(--text-dim);
-    transition: color var(--dur-fast) var(--ease);
+    transition: color var(--dur) var(--ease);
   }
 
   .section-cross a:hover {
@@ -238,4 +241,5 @@
     color: var(--text);
     /* 你在這裡：實墨、不可點 */
   }
+
 }

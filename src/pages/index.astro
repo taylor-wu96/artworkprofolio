@@ -87,14 +87,15 @@ const newestSlug = [...works].sort(
                   )}
                   <span class="entry__num">{fmtDate(p.publishedAt)}</span>
                 </div>
-                <a class="entry__plate" href={href}>
+                <a class="entry__plate" href={href} data-reveal>
+                  {/* alt 留空：同連結內的 h3 題名已是可及名稱，重複 alt 會被讀屏唸兩次 */}
                   {p.cover ? (
                     <Plate
                       image={p.cover}
                       class="entry__img"
                       width={1600}
                       sizes="(min-width: 720px) min(56rem, 60vw), 100vw"
-                      alt={p.title}
+                      alt=""
                       loading={i < 2 ? 'eager' : 'lazy'}
                       transitionName={isSketch ? undefined : `cover-${p.slug}`}
                     />

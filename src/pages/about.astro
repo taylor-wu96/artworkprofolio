@@ -51,7 +51,8 @@ const cvTimeline = about?.cv
             />
           )}
           <div class="about-contact">
-            <h3 class="about-section-title label">聯絡與社群 / Contact</h3>
+            {/* h2：與姓名同級的區塊標題（heading-order——h3 出現在首個 h2 之前＝跳級） */}
+            <h2 class="about-section-title label">聯絡與社群 / Contact</h2>
             <ul class="contact-list">
               {about.contact?.map((c) => (
                 <li>
@@ -75,7 +76,7 @@ const cvTimeline = about?.cv
 
           {cvTimeline.length > 0 && (
             <div class="about-cv">
-              <h3 class="about-section-title label" style="margin-bottom: 2rem;">個人經歷 / Curriculum Vitae</h3>
+              <h2 class="about-section-title label" style="margin-bottom: var(--rhythm-b);">個人經歷 / Curriculum Vitae</h2>
               <ol class="cv-timeline">
                 {cvTimeline.map((entry, i) => {
                   // 年份只在「與上一筆不同」時顯示一次——時間脊的錨點。
@@ -111,8 +112,12 @@ const cvTimeline = about?.cv
 <style>
   @layer pages {
     .about-grid {
-      padding-block: clamp(2.5rem, 6vh, 5rem);
-      row-gap: 3rem;
+      /* 一縫一主（L12・v10）：標頭→內容縫由 margin-top 單獨擁有（全站 rhythm-c）；
+         底部保留 --page-top 作與訂閱框的間隔。 */
+      margin-top: var(--rhythm-c);
+      /* 底縫交給訂閱框 margin-top（L12），不再自帶。 */
+      padding-block: 0;
+      row-gap: var(--rhythm-b);
     }
     .about-aside {
       grid-column: 1 / -1;
@@ -130,23 +135,24 @@ const cvTimeline = about?.cv
       grid-column: 1 / -1;
     }
     .about-name {
-      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-family: var(--font-title);
+      font-size: var(--title-display); /* A1：作者名走立面大標尺度（原 clamp(1.8,4vw,2.8)→token） */
       font-weight: var(--fw-semibold); /* 亮房閱讀：報導式半粗 */
-      margin-bottom: 1.5rem;
-      letter-spacing: -0.01em;
+      margin-bottom: var(--rhythm-a);
+      letter-spacing: var(--title-tracking);
     }
     .about-bio {
-      font-size: 1.1rem;
-      line-height: 1.85;
-      margin-bottom: clamp(3rem, 7vh, 5rem);
+      font-size: var(--read-size);
+      line-height: var(--leading-read);
+      margin-bottom: var(--rhythm-c);
       color: var(--ink-70);
     }
-  
+
     .about-section-title {
       display: block;
       border-bottom: 1px solid var(--ink-15);
-      padding-bottom: 0.5rem;
-      margin-bottom: 1rem;
+      padding-bottom: var(--rhythm-i);
+      margin-bottom: var(--rhythm-a);
       width: 100%;
     }
 
@@ -164,13 +170,13 @@ const cvTimeline = about?.cv
       gap: 0.2rem;
     }
     .contact-label {
-      font-size: 0.68rem;
-      letter-spacing: 0.08em;
+      font-size: var(--step--2);
+      letter-spacing: var(--track-ui);
       color: var(--ink-45);
       text-transform: uppercase;
     }
     .contact-link {
-      font-size: 0.9rem;
+      font-size: var(--step--1);
       word-break: break-all;
       border-bottom: 1px solid transparent;
       transition: border-color var(--dur-fast) var(--ease);
@@ -196,7 +202,7 @@ const cvTimeline = about?.cv
       column-gap: 1.4rem;
       /* 時間脊：節點所在的左欄與內容欄之間一道髮絲縱線。 */
       padding-left: 0;
-      padding-bottom: 1.8rem;
+      padding-bottom: var(--rhythm-a);
     }
     .cv-event:last-child {
       padding-bottom: 0;
@@ -204,8 +210,8 @@ const cvTimeline = about?.cv
     .cv-event__year {
       grid-column: 1;
       font-variant-numeric: tabular-nums;
-      font-size: 0.82rem;
-      letter-spacing: 0.04em;
+      font-size: var(--step--1);
+      letter-spacing: var(--track-hair);
       color: var(--ink-45);
       padding-top: 0.1rem;
     }
@@ -246,8 +252,8 @@ const cvTimeline = about?.cv
       color: var(--ink-45);
     }
     .cv-event__title {
-      font-size: 0.95rem;
-      line-height: 1.5;
+      font-size: var(--step-0);
+      line-height: var(--leading-ui);
       color: var(--ink-70);
     }
 

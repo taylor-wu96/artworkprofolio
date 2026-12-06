@@ -80,15 +80,15 @@ const fmtYear = (d) => (d ? new Date(d).getFullYear() : '');
   @layer pages {
     .series__lead {
       grid-column: 1 / -1;
-      margin-top: 1rem;
+      margin-top: var(--rhythm-a);
       max-width: 52ch;
       font-size: var(--step-0);
-      line-height: 1.7;
+      line-height: var(--leading-caption);
       color: var(--text-muted);
     }
     .series__actions {
       grid-column: 1 / -1;
-      margin-top: 1rem;
+      margin-top: var(--rhythm-a);
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
@@ -108,7 +108,7 @@ const fmtYear = (d) => (d ? new Date(d).getFullYear() : '');
       border: none;
       font-family: var(--font-ui);
       font-size: var(--step--1);
-      letter-spacing: 0.1em;
+      letter-spacing: var(--track-ui);
       color: var(--text-muted);
       cursor: pointer;
       transition: color var(--dur-fast) var(--ease);
@@ -126,7 +126,7 @@ const fmtYear = (d) => (d ? new Date(d).getFullYear() : '');
       padding: 0;
     }
     .series-seq__item {
-      padding-block: clamp(2.2rem, 6vh, 4.5rem);
+      padding-block: var(--rhythm-b);
     }
     .series-seq__meta {
       grid-column: 1 / -1;
@@ -134,12 +134,12 @@ const fmtYear = (d) => (d ? new Date(d).getFullYear() : '');
       gap: 1.2rem;
       align-items: baseline;
       flex-wrap: wrap;
-      margin-bottom: 1.2rem;
+      margin-bottom: var(--rhythm-a);
     }
     .series-seq__num {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
-      letter-spacing: 0.16em;
+      letter-spacing: var(--track-label);
       font-size: var(--step--1);
       color: var(--accent); /* 序列編號＝動線訊號（合法綠） */
     }

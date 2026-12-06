@@ -4,10 +4,12 @@
 @layer tokens {
   :root {
     /* ---- 原色：黑池與放映（首頁 hero、燈箱）＋平行墨階 ------------------------- */
-    --gallery: #101110;
+    /* 一種黑（L10・v9）：全館唯一的黑（#0c0c0b，Todd Hido 的黑要沉得住）。 */
+    --gallery: #0c0c0b;
     --gallery-ink: #ececea;
     --g-ink-70: color-mix(in oklab, var(--gallery-ink) 70%, var(--gallery));
-    --g-ink-45: color-mix(in oklab, var(--gallery-ink) 45%, var(--gallery));
+    /* 同上（v12 Y4 a11y 地板）：暗房 45% 對黑 ≈3:1 → 校至 56%（≈4.8:1）。 */
+    --g-ink-45: color-mix(in oklab, var(--gallery-ink) 56%, var(--gallery));
     --g-ink-20: color-mix(in oklab, var(--gallery-ink) 20%, var(--gallery));
     --hairline-dark: color-mix(in oklab, var(--gallery-ink) 14%, transparent);
     --hero-bg: var(--gallery);
@@ -20,11 +22,11 @@
     /* 資料精度層（Ikeda）：等寬字承載座標／編碼／時間戳。 */
     --font-mono: 'SF Mono', 'JetBrains Mono', 'Roboto Mono', ui-monospace,
       'Menlo', 'Consolas', monospace;
-    /* 標題雙體（creator 回饋 2026-06-30）：英文＋數字＝一種字體（Helvetica grotesque），
-       中文＝另一種（明體 Noto Serif TC）。靠 font stack 的 script fallback：拉丁/數字命中
-       前段 Helvetica；中文無命中、落到後段明體。標題不論中／英／混排都各取其字。
-       鐵律：前段絕不放 generic（sans-serif）——否則它一定命中、CJK 永遠到不了明體。
-       散文閱讀層不動（仍用 --font-read），只有暗房題名／作品題名吃這個。 */
+    /* 標題雙體（creator 回饋 2026-06-30）：英文＋數字＝Helvetica grotesque，中文＝明體
+       （Noto Serif TC）。靠 font stack 的 script fallback：拉丁/數字命中前段 Helvetica；
+       中文無命中、落到後段明體。鐵律：前段絕不放 generic（sans-serif）。
+       合併註記（2026-12-06）：main 線 2026-07-01 曾改為黑體（Noto Sans TC）；v8 這一輪
+       創作者指示「不調整字體」，故維持明體，待創作者拍板。 */
     --font-title: 'Helvetica Neue', Helvetica, 'Inter', Arial,
       'Noto Serif TC', 'Source Han Serif TC', 'Songti TC', serif;
 
@@ -56,6 +58,56 @@
     /* v2.3 收斂：max 2.7rem→2.0rem */
     --read-size: 1.12rem;
     /* ≈19px，亮房長文基準 */
+
+    /* ---- 地基 ②‴：三把尺（L11・v9）——行距／字距／字重只准取檔 ──────────────
+     行距是字的呼吸：15 種手寫值收斂為 5 檔（CJK 需比拉丁鬆，display 1.15 是
+     漢字大標的安全下限）。字距 18 種收斂 5 檔＋0；CJK 禁負字距。字重 4 檔。 */
+    --leading-display: 1.15;
+    /* 大標（hero／立面） */
+    --leading-title: 1.3;
+    /* 題名／標頭 */
+    --leading-ui: 1.55;
+    /* 介面／小字塊 */
+    --leading-caption: 1.7;
+    /* 圖說／旁註／引文 */
+    --leading-read: 1.85;
+    /* 長文（宋體） */
+    --track-hair: 0.04em;
+    /* 髮絲字距：內文級微開 */
+    --track-ui: 0.08em;
+    /* 介面字距 */
+    --track-label: 0.14em;
+    /* 標籤／uppercase 小字 */
+    --track-wide: 0.24em;
+    /* 編目號／最寬的儀式性字距 */
+    --fw-light: 300;
+    /* 暗房展示大標（黑體輕量） */
+
+    /* ---- 地基 ②′：標題尺度（A1・v7 一致性）─────────────────────────────
+     把散落七處的標題尺度（區段 1.7–2.3／作品 1.6–2.1／壓圖 1.55–2.4／散文 1.6–2.2／
+     about 1.8–2.8／圖錄條目 1.5625…）收成**兩檔確定值**——一個有把握的字級，比七個
+     猶豫的字級更高級（參照站的貴氣一半來自字的確定性）。字重仍由房間驅動
+     （--display-weight：暗房展覽輕量／亮房閱讀半粗），此處只統一「尺度」與字距。 */
+    --title-display: clamp(1.6rem, 3.2vw, 2.3rem);
+    /* 立面大標：區段標題・about 名（一個房間的第一句話） */
+    --title-work: clamp(1.4rem, 2.6vw, 1.95rem);
+    /* 單件題名：作品／影像集／散文內頁題名・圖錄條目（單件的名字，退在立面之下） */
+    /* 標題字距：grotesque 混排折衷的統一值（拉丁略收、CJK 微開）。CJK 300 大字發虛，
+       靠尺度與留白撐存在感、不靠粗細（DESIGN §4.2）。 */
+    --title-tracking: 0.012em;
+    /* 題名行距併入行距尺（v9）：1.18 → 1.3——CJK 兩行題名在 1.18 偏擠。 */
+    --title-lead: var(--leading-title);
+    /* hero 標題刻意不併入此系統——它疊在 3D 上、有 mix-blend，需獨立節制（見 C2）。 */
+
+    /* ---- 地基 ②″：垂直節奏（L4 留白語意・ROADMAP-v8）─────────────────────
+     留白大小＝關係遠近，只有三檔：a 同組內（緊）＜ b 組與組（呼吸）＜ c 章節（停頓）。
+     相鄰檔位比 ≥1.6（L2 果斷對比遞迴適用：a→b ×2.67、b→c ×1.875）。
+     垂直間距一律走這三檔，禁止其他手寫值（lint L4 盤點中，P2 逐頁遷移）。 */
+    --rhythm-i: clamp(0.4rem, 1vh, 0.7rem);
+    /* 微縫（L4 補檔・v10）：同一件事內部的呼吸（圖說↔影像、題名↔日期） */
+    --rhythm-a: clamp(0.9rem, 2vh, 1.4rem);
+    --rhythm-b: clamp(2.4rem, 6vh, 4rem);
+    --rhythm-c: clamp(4.5rem, 11vh, 7.5rem);
 
     /* ---- 地基 ③：動態（duration / easing）----------------------------- */
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);

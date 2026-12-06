@@ -11,7 +11,8 @@
     "astro": "astro",
     "test:visual": "playwright test",
     "test:visual:update": "playwright test --update-snapshots",
-    "lint:design": "node tools/lint-design.mjs"
+    "lint:design": "node tools/lint-design.mjs",
+    "ingest": "node tools/ingest.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^5.0.7",

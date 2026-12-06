@@ -61,10 +61,14 @@ const fmtDate = (d) =>
     .essay-list {
       list-style: none;
       padding: 0;
-      margin: 0;
+      /* 一縫一主（L12・v10）：標頭→內容縫由此單獨擁有。 */
+      margin: var(--rhythm-c) 0 0;
+    }
+    .essay-entry:first-child {
+      padding-top: 0;
     }
     .essay-entry {
-      padding-block: clamp(2rem, 5vh, 4rem);
+      padding-block: var(--rhythm-b);
       border-bottom: 1px solid var(--ink-15);
     }
     .essay-entry__meta {
@@ -72,19 +76,19 @@ const fmtDate = (d) =>
       display: flex;
       gap: 1.2rem;
       align-items: baseline;
-      margin-bottom: 0.8rem;
+      margin-bottom: var(--rhythm-i);
     }
     .essay-entry__num {
       font-variant-numeric: tabular-nums;
-      font-size: 0.72rem;
-      letter-spacing: 0.14em;
+      font-size: var(--step--2);
+      letter-spacing: var(--track-label);
       color: var(--ink-45);
       text-transform: uppercase;
     }
     .essay-entry__themes {
       display: flex;
       gap: 0.8rem;
-      font-size: 0.72rem;
+      font-size: var(--step--2);
       color: var(--ink-45);
       text-transform: uppercase;
     }
@@ -95,9 +99,9 @@ const fmtDate = (d) =>
       gap: 0.8rem;
     }
     .essay-entry__title {
-      font-size: clamp(1.2rem, 3vw, 1.8rem);
+      font-size: var(--title-work);
       font-weight: var(--fw-semibold); /* 亮房閱讀：報導式半粗 */
-      letter-spacing: -0.010em;
+      letter-spacing: var(--title-tracking);
       /* v8：hover 只讓標題出現底線，瞬時（框不演戲）。 */
       text-decoration: underline;
       text-decoration-color: transparent;
@@ -105,10 +109,10 @@ const fmtDate = (d) =>
       text-underline-offset: 0.2em;
     }
     .essay-entry__link {
-      font-size: 0.78rem;
-      letter-spacing: 0.08em;
+      font-size: var(--step--1);
+      letter-spacing: var(--track-ui);
       color: var(--ink-45);
-    }
+        }
     .essay-entry__content:hover .essay-entry__title {
       text-decoration-color: currentColor;
     }

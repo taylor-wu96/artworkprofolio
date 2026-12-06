@@ -84,13 +84,15 @@ const fmtDate = (d) =>
        沒有任何機器數據。裁切、資料條、hover 變色都已移除——hover 只讓標題出現底線。 */
     .contact-sheet {
       list-style: none;
-      margin: 0;
-      padding-inline: 0; /* 清掉 <ol> 預設 padding-inline-start:40px */
-      padding-block: clamp(1.5rem, 4vh, 3rem);
+      /* 一縫一主（L12）：標頭→牆的縫由 margin-top 單獨擁有，與全站同值；
+         牆的底不再墊 padding／末列 margin，牆→訂閱框的縫只歸 .subscribe。 */
+      margin: var(--rhythm-c) 0 0;
+      padding: 0; /* 清掉 <ol> 預設 padding-inline-start:40px */
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      /* 每件作品佔兩列（作品／展籤），以 subgrid 對齊：同列作品下緣是同一條掛線。 */
-      row-gap: 0;
+      /* 每件作品佔兩列（作品／展籤），以 subgrid 對齊：同列作品下緣是同一條掛線。
+         列與列之間的距離用 row-gap（只在兩列之間，不在最末）；格內 subgrid 自己歸零。 */
+      row-gap: clamp(3rem, 9vh, 6.5rem);
       column-gap: clamp(1.25rem, 3.5vw, 3.5rem);
       --hang: min(70vh, 26rem); /* 掛線高度上限：直幅作品不會比橫幅高出整列 */
     }
@@ -108,7 +110,7 @@ const fmtDate = (d) =>
       display: grid;
       grid-row: span 2;
       grid-template-rows: subgrid;
-      margin-bottom: clamp(3rem, 9vh, 6.5rem);
+      row-gap: 0;
     }
 
     .cs-frame {

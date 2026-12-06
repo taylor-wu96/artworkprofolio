@@ -9,6 +9,7 @@ const configured = username !== 'your-buttondown-username';
 const action = `https://buttondown.com/api/emails/embed-subscribe/${username}`;
 ---
 
+{/* data-reveal 移除（v10・L6/十問）：訂閱框是服務台不是作品，不參與顯影入場。 */}
 <section class="subscribe" aria-labelledby="subscribe-heading">
   <div class="container subscribe__inner grid-12">
     <div class="subscribe__intro">
@@ -55,28 +56,33 @@ const action = `https://buttondown.com/api/emails/embed-subscribe/${username}`;
   @layer components {
     .subscribe {
       border-top: 1px solid var(--line);
-      padding-block: clamp(3.5rem, 10vh, 7rem);
+      /* L12（v10 補）：內容→訂閱框的縫由此 margin-top 單獨擁有（全站同值 c）。
+         原本零擁有者——影像圖說直接貼在訂閱框界線上（creator 實測命中）。
+         底縫交給 footer 的 margin-top c，此處歸零。C2（v9）：服務台降檔仍成立。 */
+      margin-top: var(--rhythm-c);
+      padding-block: var(--rhythm-b) 0;
     }
     .subscribe__inner {
-      row-gap: clamp(1.6rem, 5vh, 2.6rem);
+      row-gap: var(--rhythm-b);
       align-items: end;
     }
     .subscribe__intro {
       grid-column: 1 / -1;
     }
     .subscribe__title {
-      margin-top: 0.7rem;
-      font-size: clamp(1.5rem, 3.6vw, 2.4rem);
-      font-weight: 500;
-      letter-spacing: -0.015em;
-      line-height: 1.1;
+      margin-top: var(--rhythm-i);
+      font-size: var(--step-1);
+      /* C2（v9）：降權——原 --title-display 與立面大標同級＝權重謊言（十問） */
+      font-weight: var(--fw-medium);
+      letter-spacing: var(--title-tracking);
+      line-height: var(--leading-display);
       /* 兩行等長斷行，避免最後一行只剩一兩個字（孤字）。 */
       text-wrap: balance;
     }
     .subscribe__note {
-      margin-top: 0.8rem;
+      margin-top: var(--rhythm-i);
       max-width: 38ch;
-      font-size: 0.92rem;
+      font-size: var(--step--1);
       color: var(--text-dim);
     }
     .subscribe__form {
@@ -88,7 +94,7 @@ const action = `https://buttondown.com/api/emails/embed-subscribe/${username}`;
       gap: 1rem;
       max-width: 32rem;
       border-bottom: 1px solid var(--text);
-      padding-bottom: 0.6rem;
+      padding-bottom: var(--rhythm-i);
     }
     .subscribe__input {
       flex: 1;
@@ -96,7 +102,7 @@ const action = `https://buttondown.com/api/emails/embed-subscribe/${username}`;
       border: none;
       color: var(--text);
       font: inherit;
-      font-size: 1.05rem;
+      font-size: var(--step-0);
       padding: 0;
     }
     .subscribe__input::placeholder {
@@ -111,8 +117,8 @@ const action = `https://buttondown.com/api/emails/embed-subscribe/${username}`;
       cursor: pointer;
       color: var(--text);
       font: inherit;
-      font-size: 0.72rem;
-      letter-spacing: 0.14em;
+      font-size: var(--step--2);
+      letter-spacing: var(--track-label);
       text-transform: uppercase;
       white-space: nowrap;
       padding: 0;
@@ -122,10 +128,10 @@ const action = `https://buttondown.com/api/emails/embed-subscribe/${username}`;
       color: var(--text-dim);
     }
     .subscribe__msg {
-      margin-top: 0.9rem;
+      margin-top: var(--rhythm-a);
       min-height: 1.2em;
-      font-size: 0.78rem;
-      letter-spacing: 0.04em;
+      font-size: var(--step--1);
+      letter-spacing: var(--track-hair);
       color: var(--text-dim);
     }
 

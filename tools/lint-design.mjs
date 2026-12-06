@@ -14,6 +14,8 @@
 //   legacy CSS 總行數同理：只准刪，不准加。
 //
 //   收緊棘輪（清掉違規後）：npm run lint:design -- --tighten
+//
+// ── 三、觀看的文法盤點（main 線 v8-grammar～v10，只統計不擋）：-- --grammar 逐行列出。
 //   （只會把上限往下調；要放寬必須手改 JSON 並在 commit 說明理由。）
 //
 // 3D／shader 作品的顏色是作品內部的事，不掃 .js/.ts/.tsx。
@@ -193,6 +195,49 @@ if (firstRun || TIGHTEN) {
   writeFileSync(RATCHET_FILE, JSON.stringify(next, null, 2) + '\n');
   console.log(`棘輪已${firstRun ? '建立' : '收緊'}：tools/design-ratchet.json`);
 }
+
+// ── 三、觀看的文法盤點（ROADMAP-v8-grammar P0／v9 三把尺／v10 一縫一主，WARN only）──
+// 來自 main 線（2026-07）：裸字級、vh 垂直間距、裸行距／字距／字重、縱向裸 rem。
+// 只統計、不擋（不影響 exit code）。要逐行看：npm run lint:design -- --grammar
+const GRAMMAR = {
+  字級: /font-size\s*:\s*(?![^;{]*var\()[^;{]*\b\d*\.?\d+(rem|px)\b/,
+  垂直vh: /(?:^|[^-\w])(margin|padding)(-top|-bottom|-block(?:-start|-end)?)?\s*:[^;{]*\d(\.\d+)?vh\b/,
+  行距: /line-height\s*:\s*(?!var\()(?!0[;\s])(?!1[;\s])[\d.]+\s*;/,
+  字距: /letter-spacing\s*:\s*(?!var\()(?!normal)[-\d.]+em\s*;/,
+  字重: /font-weight\s*:\s*[1-9]00\s*;/,
+};
+const VERT_SPACE_PROP =
+  /(?:^|[^-\w])(margin-top|margin-bottom|margin-block(?:-start|-end)?|padding-top|padding-bottom|padding-block(?:-start|-end)?|row-gap)\s*:([^;{]*)/;
+const bareRemVertical = (ln) => {
+  const m = ln.match(VERT_SPACE_PROP);
+  if (!m) return false;
+  return [...m[2].matchAll(/(\d*\.?\d+)rem/g)].some((x) => parseFloat(x[1]) > 0.25);
+};
+const SHOW_GRAMMAR = process.argv.includes('--grammar');
+const grammar = { 字級: 0, 垂直vh: 0, 行距: 0, 字距: 0, 字重: 0, 縱向rem: 0 };
+function grammarScan(file, text, offset = 0) {
+  if (file.endsWith('tokens.css')) return;
+  text.split('\n').forEach((ln, i) => {
+    const t = ln.trimStart();
+    if (t.startsWith('/*') || t.startsWith('*')) return;
+    const hit = (k) => {
+      grammar[k]++;
+      if (SHOW_GRAMMAR) console.log(`gram   ${file}:${offset + i + 1}  ${k}：${ln.trim()}`);
+    };
+    for (const [k, re] of Object.entries(GRAMMAR)) if (re.test(ln)) hit(k);
+    if (bareRemVertical(ln)) hit('縱向rem');
+  });
+}
+for (const file of cssFiles) grammarScan(file, readFileSync(join(ROOT, file), 'utf8'));
+for (const file of astroFiles) {
+  const src = readFileSync(join(ROOT, file), 'utf8');
+  for (const b of src.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) {
+    grammarScan(file, b[1], src.slice(0, b.index).split('\n').length);
+  }
+}
+console.log(
+  `觀看的文法（WARN 盤點）：${Object.entries(grammar).map(([k, v]) => `${k} ${v}`).join('、')}`
+);
 
 const total = Object.values(counts).reduce((a, c) => a + Object.values(c).reduce((x, y) => x + y, 0), 0);
 console.log(

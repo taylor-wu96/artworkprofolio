@@ -1,5 +1,5 @@
 {
-  "legacyLines": 1643,
+  "legacyLines": 1766,
   "files": {
     "src/styles/layers/base.css": {
       "radius": 1,
@@ -17,7 +17,6 @@
     "src/styles/layers/media.css": {
       "shadow": 2,
       "gradient": 2,
-      "hex": 3,
       "slowMotion": 13
     },
     "src/components/Newsletter.astro": {

@@ -61,6 +61,59 @@
     let zoomed = false;
     let lastFocus: HTMLElement | null = null; // 開啟前的焦點，關閉時還原（無障礙）
 
+    // ── B4 放映抬升（ROADMAP-v8 P3・L6 動作即揭示）────────────────────────
+    // 「顯影即移動」語言的放映章：被點的影像從頁面位置 FLIP 抬升進放映舞台，
+    // 關閉時鏡像返回**當前格**的頁面位置——觀看的連續性，不是切換。
+    // LIFT=false 一行回退純 fade；reduced-motion 自動退 fade。
+    const LIFT = true;
+    let liftSource: HTMLImageElement | null = null;
+    const noMotion = () =>
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function liftIn(node: HTMLImageElement) {
+      if (!LIFT || noMotion()) return;
+      const im = img();
+      if (!im) return;
+      const from = node.getBoundingClientRect();
+      if (!from.width || !from.height) return;
+      requestAnimationFrame(() => {
+        const to = im.getBoundingClientRect();
+        if (!to.width || !to.height) return;
+        im.style.transformOrigin = 'top left';
+        im.style.transition = 'none';
+        im.style.transform = `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`;
+        void im.offsetWidth; // reflow：起點先生效再過渡
+        im.style.transition = 'transform var(--dur) var(--ease-out)';
+        im.style.transform = '';
+        setTimeout(() => {
+          im.style.transition = '';
+          im.style.transformOrigin = '';
+        }, 700);
+      });
+    }
+
+    // 關閉的鏡像：舞台影像飛回「當前格」在頁面的位置（liftSource 隨翻頁更新）。
+    // 原圖已捲出視野／不在 DOM（VT 換頁）→ 不演，退純 fade（飛出視野的動畫是噪音）。
+    function liftOut(): boolean {
+      if (!LIFT || noMotion()) return false;
+      const im = img();
+      const src = liftSource;
+      if (!im || !src || !document.contains(src)) return false;
+      const to = src.getBoundingClientRect();
+      if (!to.width || to.bottom < 0 || to.top > window.innerHeight) return false;
+      const from = im.getBoundingClientRect();
+      if (!from.width) return false;
+      im.style.transformOrigin = 'top left';
+      im.style.transition = 'transform var(--dur) var(--ease-out)';
+      im.style.transform = `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${to.width / from.width}, ${to.height / from.height})`;
+      setTimeout(() => {
+        im.style.transform = '';
+        im.style.transition = '';
+        im.style.transformOrigin = '';
+      }, 700);
+      return true;
+    }
+
     // 觸控手勢狀態（§15 觸控契約：tap/swipe/drag 消歧）。
     const coarse = () => window.matchMedia('(pointer: coarse)').matches;
     const stage = () => el('.pjx__stage') as HTMLElement | null;
@@ -142,6 +195,7 @@
       const b = box();
       const node = items[current];
       if (!b || !node) return;
+      liftSource = node; // B4：關閉的鏡像永遠回到「當前格」（翻頁/總覽跳格同步）
       setZoom(false);
       develop(node);
 
@@ -296,12 +350,14 @@
         // 移焦進對話框（關閉鈕），讓鍵盤使用者立即可操作、且被 trap 困在內。
         (el('.pjx__close') as HTMLElement | null)?.focus();
       });
+      liftIn(node); // B4：影像從頁面位置抬升進舞台（顯影即移動的放映章）
     }
 
     function close() {
       const b = box();
       if (!b) return;
       setZoom(false);
+      liftOut(); // B4：鏡像返回當前格（不可演時內部自動退純 fade）
       b.classList.remove('is-statement');
       b.removeAttribute('data-open');
       b.setAttribute('aria-hidden', 'true');
@@ -516,6 +572,7 @@
       view = 'slides';
       document.documentElement.style.overflow = '';
       lastFocus = null; // 導覽後焦點來源已失效，勿還原
+      liftSource = null; // B4：換頁後原圖已不在，關閉退純 fade
     });
   }
 </script>

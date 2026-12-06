@@ -95,6 +95,7 @@ export const POST_BY_SLUG = `
     status,
     featured,
     capture,
+    wallText,
     body,
     gallery[] ${IMG},
     "themes": themes[]->{title, "slug": slug.current},
