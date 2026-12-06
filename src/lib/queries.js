@@ -98,6 +98,7 @@ export const POST_BY_SLUG = `
     wallText,
     body,
     gallery[] ${IMG},
+    zinePages[]{ ..., asset->{ _id, metadata { lqip, dimensions } } },
     "themes": themes[]->{title, "slug": slug.current},
     "themeRefs": themes[]._ref,
     // 所屬系列（反查）＋序列 slug，供作品內頁顯示「系列 · 第 N / M」與序列動線。

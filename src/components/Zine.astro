@@ -1,0 +1,178 @@
+---
+// 小誌閱讀器：把逐頁影像排成一本可以翻的書。
+// 寬螢幕成對跨頁（封面單獨在右、2–3、4–5…、封底單獨在左），跨頁影像得以接合；
+// 窄螢幕一次一頁。翻頁：點書頁左／右半、方向鍵、左右滑動、下方箭頭。
+// 換頁安靜：直接換，沒有動畫。沒有 JS 時，頁面直接由上而下排開，一樣讀得到。
+// 版面規則在 src/styles/system/zine.css（全域 components 層，避開 VT 換頁時 scoped 失效）。
+import { urlFor } from '../lib/sanity.js';
+
+const { pages = [], title = '' } = Astro.props;
+
+const valid = pages.filter((p) => p?.asset);
+const dim = valid[0]?.asset?.metadata?.dimensions;
+const ar = dim ? dim.width / dim.height : 419.528 / 595.276; // A5 直式
+const total = valid.length;
+
+const WIDTHS = [480, 720, 960, 1280, 1600, 2000];
+const pageImg = (p) => {
+  const maxW = p.asset.metadata?.dimensions?.width ?? 2000;
+  const ws = WIDTHS.filter((w) => w <= maxW);
+  return {
+    src: urlFor(p).width(Math.min(1280, maxW)).auto('format').quality(85).url(),
+    srcset: ws.map((w) => `${urlFor(p).width(w).auto('format').quality(85).url()} ${w}w`).join(', '),
+    lqip: p.asset.metadata?.lqip,
+  };
+};
+const pad = (n) => String(n).padStart(2, '0');
+---
+
+{total > 0 && (
+  <section class="zine" data-zine data-total={total} style={`--page-ar:${ar}`} aria-label={title}>
+    <div class="zine__stage" data-zine-stage>
+      {valid.map((p, i) => {
+        const im = pageImg(p);
+        return (
+          <img
+            class="zine__page"
+            data-n={i + 1}
+            src={im.src}
+            srcset={im.srcset}
+            sizes="(min-width: 40rem) and (min-aspect-ratio: 1/1) min(50vw, 60svh), 100vw"
+            alt={`${title} ${pad(i + 1)}／${pad(total)}`}
+            width={dim?.width}
+            height={dim?.height}
+            loading={i < 3 ? 'eager' : 'lazy'}
+            decoding="async"
+            style={im.lqip ? `background-image:url(${im.lqip})` : undefined}
+          />
+        );
+      })}
+      <button class="zine__hit zine__hit--prev" type="button" tabindex="-1" aria-hidden="true" data-zine-prev></button>
+      <button class="zine__hit zine__hit--next" type="button" tabindex="-1" aria-hidden="true" data-zine-next></button>
+    </div>
+
+    <div class="zine__bar">
+      <button class="zine__nav" type="button" aria-label="上一張" data-zine-prev>←</button>
+      <p class="zine__count" aria-live="polite">
+        <span class="zine__n" data-zine-n>{pad(1)}</span><span class="zine__total">／{pad(total)}</span>
+      </p>
+      <button class="zine__nav" type="button" aria-label="下一張" data-zine-next>→</button>
+    </div>
+  </section>
+)}
+
+<script>
+  type View = number[]; // 這一「開」顯示的頁碼（1 起算）
+
+  const SPREAD_MQ = '(min-width: 40rem) and (min-aspect-ratio: 1/1)';
+
+  // 書的開數：封面單獨、之後兩兩成對、最後一頁（封底）若落單則單獨。
+  function spreadsOf(total: number): View[] {
+    const out: View[] = [[1]];
+    for (let p = 2; p <= total; p += 2) out.push(p + 1 <= total ? [p, p + 1] : [p]);
+    return out;
+  }
+  const singlesOf = (total: number): View[] => Array.from({ length: total }, (_, i) => [i + 1]);
+
+  function mount(root: HTMLElement) {
+    if (root.dataset.zineReady) return;
+    root.dataset.zineReady = '1';
+
+    const total = Number(root.dataset.total);
+    const pages = [...root.querySelectorAll<HTMLImageElement>('.zine__page')];
+    const nEl = root.querySelector<HTMLElement>('[data-zine-n]')!;
+    const mq = window.matchMedia(SPREAD_MQ);
+    const pad = (n: number) => String(n).padStart(2, '0');
+
+    let views: View[] = [];
+    let page = 1; // 目前閱讀到的頁（切換單頁／跨頁時保持位置）
+
+    const viewIndexOf = (p: number) => Math.max(0, views.findIndex((v) => v.includes(p)));
+
+    function warm(i: number) {
+      // 前後各一開預先載入，翻頁時不閃白。
+      for (const j of [i - 1, i, i + 1, i + 2]) {
+        views[j]?.forEach((n) => (pages[n - 1].loading = 'eager'));
+      }
+    }
+
+    function show(i: number, push = false) {
+      i = Math.min(Math.max(i, 0), views.length - 1);
+      const v = views[i];
+      page = v[0];
+      const spread = mq.matches;
+      pages.forEach((img, k) => {
+        const n = k + 1;
+        const on = v.includes(n);
+        img.hidden = !on;
+        img.classList.toggle('is-left', on && spread && (v.length === 2 ? n === v[0] : n % 2 === 0));
+        img.classList.toggle('is-right', on && spread && (v.length === 2 ? n === v[1] : n % 2 === 1));
+      });
+      root.classList.toggle('is-spread', spread);
+      root.classList.toggle('is-first', i === 0);
+      root.classList.toggle('is-last', i === views.length - 1);
+      nEl.textContent = v.length === 2 ? `${pad(v[0])}–${pad(v[1])}` : pad(v[0]);
+      warm(i);
+      const hash = `#p${page}`;
+      if (push && location.hash !== hash) history.replaceState(history.state, '', hash);
+    }
+
+    function layout() {
+      views = mq.matches ? spreadsOf(total) : singlesOf(total);
+      show(viewIndexOf(page));
+    }
+
+    const go = (d: number) => show(viewIndexOf(page) + d, true);
+
+    root.querySelectorAll('[data-zine-prev]').forEach((b) => b.addEventListener('click', () => go(-1)));
+    root.querySelectorAll('[data-zine-next]').forEach((b) => b.addEventListener('click', () => go(1)));
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey) return;
+      if (document.querySelector('#projection[data-open]')) return; // 放映開著時讓給放映
+      const t = e.target as HTMLElement;
+      if (t.closest('input, textarea, select, [contenteditable]')) return;
+      const r = root.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) return; // 書不在畫面上就不攔
+      if (e.key === 'ArrowRight') { go(1); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft') { go(-1); e.preventDefault(); }
+    };
+    document.addEventListener('keydown', onKey);
+
+    // 滑動翻頁（水平位移明顯大於垂直才算）。
+    let sx = 0, sy = 0;
+    const stage = root.querySelector<HTMLElement>('.zine__stage')!;
+    stage.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    stage.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
+    mq.addEventListener('change', layout);
+
+    // #pN：載入時直達，同頁改錨點（連結、上一頁）時也跟著翻到那一開。
+    const pageFromHash = () => {
+      const m = /^#p(\d+)$/.exec(location.hash);
+      return m ? Math.min(Math.max(Number(m[1]), 1), total) : null;
+    };
+    const onHash = () => {
+      const p = pageFromHash();
+      if (p && !views[viewIndexOf(page)].includes(p)) show(viewIndexOf(p));
+    };
+    window.addEventListener('hashchange', onHash);
+
+    page = pageFromHash() ?? 1;
+    root.classList.add('is-reader');
+    layout();
+
+    document.addEventListener('astro:before-swap', () => {
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('hashchange', onHash);
+      mq.removeEventListener('change', layout);
+    }, { once: true });
+  }
+
+  const init = () => document.querySelectorAll<HTMLElement>('[data-zine]').forEach(mount);
+  init();
+  document.addEventListener('astro:page-load', init);
+</script>
