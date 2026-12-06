@@ -12,7 +12,7 @@ const ROUTES: { path: string; name: string; room: 'dark' | 'light' }[] = [
   { path: '/themes', name: 'themes-index', room: 'dark' },
   { path: '/writings', name: 'writings-index', room: 'light' },
   { path: '/about', name: 'about', room: 'light' },
-  { path: '/post/doorway-light', name: 'post-artwork', room: 'dark' },
+  { path: '/post/gaps-and-behind', name: 'post-artwork', room: 'dark' },
   { path: '/post/Shueinandong', name: 'post-gallery', room: 'dark' },
   { path: '/post/empty-museum', name: 'post-essay', room: 'light' },
   { path: '/themes/light', name: 'theme-detail', room: 'dark' },
