@@ -7,7 +7,7 @@ import { defineConfig, devices } from '@playwright/test';
  *
  * 穩定性對策：
  *  - reducedMotion: 'reduce' 停掉所有 CSS 動畫（wip 脈動、入場揭示）。
- *  - 3D canvas（light-field）以 mask 遮蓋（WebGL 每幀不確定，非回歸目標）。
+ *  - WebGL canvas（金魚塘等作品）以 mask 遮蓋（每幀不確定，非回歸目標）。
  *  - maxDiffPixelRatio 容忍字體網路載入造成的次像素抖動。
  */
 export default defineConfig({

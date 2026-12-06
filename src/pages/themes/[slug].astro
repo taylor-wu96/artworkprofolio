@@ -34,7 +34,7 @@ const total = theme.posts?.length ?? 0;
     {total > 0 ? (
       <ol class="archive">
         {theme.posts.map((p, i) => (
-          <li class="entry grid-12" data-reveal>
+          <li class="entry grid-12">
             <div class="entry__meta">
               <span class="entry__num">作品 {String(total - i).padStart(2, '0')}</span>
               <span class="entry__num">{fmtDate(p.publishedAt)}</span>

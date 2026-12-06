@@ -49,8 +49,8 @@ const showWritings = (navCounts?.essays ?? 0) > 0 || isWritings;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- G2 連續的身體：瀏覽器 chrome 色跟著房間走（暗房暗室／亮房紙白），延伸到視窗外框。 -->
-    <meta name="theme-color" content={room === 'dark' ? '#0c0c0b' : '#f4f4f2'} />
+    <!-- v8 白盒子：瀏覽器 chrome 色＝白牆。 -->
+    <meta name="theme-color" content="#ffffff" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
     <!-- 編輯雙體：長文宋體 Noto Serif TC（CJK 由 unicode-range 自動 subset） -->
@@ -87,12 +87,6 @@ const showWritings = (navCounts?.essays ?? 0) > 0 || isWritings;
     <ClientRouter />
   </head>
   <body>
-    <!-- 光揭示轉場層（Turrell）：房間切換時以目標房間表面色覆蓋再淡出。 -->
-    <div id="room-veil" aria-hidden="true"></div>
-
-    <!-- 閱讀進度條：僅在標記 [data-read-progress] 的長文頁顯示綠填充。 -->
-    <div class="read-progress" aria-hidden="true"><span></span></div>
-
     <header class="site-header">
       <div class="container site-header__inner">
         <a class="brand" href="/">潮濕的質地</a>
@@ -104,20 +98,6 @@ const showWritings = (navCounts?.essays ?? 0) > 0 || isWritings;
           {showWritings && <a href="/writings" aria-current={isWritings ? 'page' : undefined}>散文</a>}
           <a href="/about" aria-current={isAbout ? 'page' : undefined}>關於</a>
         </nav>
-        {room === 'dark' && (
-          <button
-            class="sound-toggle"
-            type="button"
-            aria-pressed="false"
-            aria-label="切換環境聲音"
-            title="環境聲音"
-          >
-            <span class="sound-toggle__waves" aria-hidden="true">
-              <i></i><i></i><i></i>
-            </span>
-            <span class="sound-toggle__label">聲</span>
-          </button>
-        )}
         </div>
       </div>
     </header>

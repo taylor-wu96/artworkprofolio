@@ -23,7 +23,7 @@ const themes = await safeFetch(THEMES_LIST);
     {themes.length > 0 ? (
       <ol class="archive">
         {themes.map((t, i) => (
-          <li class="entry grid-12" data-reveal>
+          <li class="entry grid-12">
             <div class="entry__meta">
               <span class="entry__num">{String(i + 1).padStart(2, '0')}</span>
               <span class="entry__num">{t.count ?? 0} 件</span>

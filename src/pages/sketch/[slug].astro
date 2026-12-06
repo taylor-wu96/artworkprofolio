@@ -6,8 +6,6 @@ import { PortableText } from 'astro-portabletext';
 import PortableImage from '../../components/PortableImage.astro';
 import Sidenote from '../../components/Sidenote.astro';
 import Sketch from '../../components/Sketch.astro';
-import { archiveSignature } from '../../lib/signature.js';
-import { signatureGlyph } from '../../lib/glyph.js';
 
 export async function getStaticPaths() {
   const slugs = await safeFetch(SKETCH_SLUGS);
@@ -24,7 +22,6 @@ if (!sketch) {
 const fmtDate = (d) =>
   d ? new Date(d).toLocaleDateString('zh-TW', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
 
-const sig = archiveSignature(slug, sketch.capture, sketch.cover?.asset?.metadata);
 
 // 半真拍攝/媒材資料：有填才顯示。
 const cap = sketch.capture ?? {};
@@ -60,16 +57,6 @@ const thumb = (img) => urlFor(img).width(640).height(480).fit('crop').url();
           {sketch.themes?.length > 0 &&
             sketch.themes.map((t) => <a href={`/themes/${t.slug}`}>{t.title}</a>)}
         </div>
-        {/* S1 誠實化：有真座標/年份才顯示生成式編碼；引擎是互動作品的真訊號，故另計。 */}
-        {(sig.real || engineLabel) && (
-          <p class="data-strip work__data">
-            {sig.coord && <span>{sig.coord}</span>}
-            {sig.real && <span class="data-strip__sig">{sig.code}</span>}
-            {sig.real && <span>CH.{sig.channel}</span>}
-            {engineLabel && <span>▸{engineLabel}</span>}
-          </p>
-        )}
-        <div class="work__glyph" set:html={signatureGlyph(slug, { size: 44 })} />
         {captureMeta.length > 0 && (
           <p class="work__capture">
             {captureMeta.map((m) => <span>{m}</span>)}
@@ -118,10 +105,6 @@ const thumb = (img) => urlFor(img).width(640).height(480).fit('crop').url();
 
 <style>
   @layer pages {
-    .work__data {
-      grid-column: 1 / -1;
-      margin-top: 0.9rem;
-    }
     .sketch-engine {
       font-family: var(--font-mono);
       letter-spacing: 0.08em;
@@ -186,21 +169,20 @@ const thumb = (img) => urlFor(img).width(640).height(480).fit('crop').url();
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
     }
     .post-nav__rtitle {
       display: block;
       margin-top: 0.7rem;
       font-size: var(--step--1);
       color: var(--text);
-      transition: color var(--dur) var(--ease);
+      text-decoration: underline;
+      text-decoration-color: transparent;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
     }
+    /* v8：hover 不縮放、不變暗縮圖，只讓標題出現底線。 */
     .post-nav__item a:hover .post-nav__rtitle {
-      color: var(--accent);
-    }
-    .post-nav__item a:hover .post-nav__thumb img {
-      opacity: 0.82;
-      transform: scale(1.03);
+      text-decoration-color: currentColor;
     }
     @media (min-width: 720px) {
       .post-nav__related {

@@ -1,0 +1,20 @@
+/* =========================================================================
+   互動（v8 新系統）：hover 只讓作品標題出現一條底線，瞬時、不過渡。
+   作品本身在 hover 時不縮放、不變暗、不換色（ROADMAP-v8〈二〉拒絕條款）。
+   這裡收攏原本散在 legacy 各層的「標題轉綠」hover；legacy 對應規則已刪。
+   ========================================================================= */
+@layer components {
+  .entry__title,
+  .series-link__title {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .entry__plate:hover .entry__title,
+  .entry__plate:focus-visible .entry__title,
+  .series-link:hover .series-link__title,
+  .series-link:focus-within .series-link__title {
+    text-decoration-color: currentColor;
+  }
+}

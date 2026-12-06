@@ -1,53 +1,41 @@
 {
-  "legacyLines": 2340,
+  "legacyLines": 1643,
   "files": {
     "src/styles/layers/base.css": {
       "radius": 1,
       "slowMotion": 1
     },
     "src/styles/layers/components.css": {
-      "slowMotion": 7
+      "slowMotion": 3
     },
     "src/styles/layers/layout.css": {
-      "gradient": 1,
-      "hex": 1,
-      "slowMotion": 11
+      "slowMotion": 3
     },
     "src/styles/layers/machine.css": {
-      "slowMotion": 4
+      "slowMotion": 1
     },
     "src/styles/layers/media.css": {
       "shadow": 2,
       "gradient": 2,
       "hex": 3,
-      "slowMotion": 15
+      "slowMotion": 13
     },
     "src/components/Newsletter.astro": {
       "slowMotion": 1
     },
     "src/pages/about.astro": {
       "radius": 1,
-      "shadow": 1,
-      "slowMotion": 2
-    },
-    "src/pages/gallery/index.astro": {
-      "global": 2,
       "slowMotion": 1
     },
     "src/pages/post/[slug].astro": {
-      "gradient": 1,
-      "global": 5,
-      "slowMotion": 8
+      "global": 4,
+      "slowMotion": 2
     },
     "src/pages/series/[slug].astro": {
-      "slowMotion": 2
+      "slowMotion": 1
     },
     "src/pages/sketch/[slug].astro": {
-      "global": 1,
-      "slowMotion": 2
-    },
-    "src/pages/writings/index.astro": {
-      "slowMotion": 2
+      "global": 1
     }
   }
 }

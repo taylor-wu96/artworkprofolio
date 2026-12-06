@@ -21,3 +21,7 @@
 @layer legacy, reset, tokens, primitives, components, pages;
 
 @import './legacy.css' layer(legacy);
+@import './system/tokens.css';
+@import './system/gallery.css';
+@import './system/interaction.css';
+@import './system/projection.css';

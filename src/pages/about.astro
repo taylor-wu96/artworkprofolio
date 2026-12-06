@@ -41,7 +41,7 @@ const cvTimeline = about?.cv
 
     {about ? (
       <div class="about-grid grid-12">
-        <div class="about-aside" data-reveal>
+        <div class="about-aside">
           {about.photo && (
             <img
               class="about-photo zoomable"
@@ -65,7 +65,7 @@ const cvTimeline = about?.cv
           </div>
         </div>
 
-        <div class="about-content" data-reveal>
+        <div class="about-content">
           <h2 class="about-name">{about.name}</h2>
           {about.bio && (
             <div class="prose about-bio">
@@ -231,18 +231,9 @@ const cvTimeline = about?.cv
     .cv-event:last-child::before {
       display: none;
     }
-    /* 最新一筆＝還活著：綠節點＋極慢呼吸（呼應 3D 那一粒綠光、wip 標記）。 */
+    /* 最新一筆：實心墨點（v8：地衣綠退場、介面不呼吸）。 */
     .cv-event--latest .cv-event__node {
-      background: var(--life);
-      box-shadow: 0 0 0 3px color-mix(in oklab, var(--life) 22%, transparent);
-      animation: cv-node-breathe 3.6s var(--ease) infinite;
-    }
-    @keyframes cv-node-breathe {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.55; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .cv-event--latest .cv-event__node { animation: none; }
+      background: var(--text);
     }
     .cv-event__body {
       grid-column: 2;

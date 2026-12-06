@@ -12,7 +12,6 @@
 ```
 profolio/
 ├─ src/
-│  ├─ components/Hero3D.jsx     # R3F 光影 hero（client:only）
 │  ├─ layouts/Base.astro        # 版型 + SEO/OG/RSS head
 │  ├─ components/PortableImage.astro  # Portable Text 內嵌影像序列化器
 │  ├─ lib/

@@ -35,33 +35,6 @@
     }
   }
 
-  /* ---- 慢速、克制的入場揭示 ------------------------------------------ */
-  [data-reveal] {
-    opacity: 0;
-    transform: translateY(14px);
-    transition: opacity var(--dur-slow) var(--ease-out),
-      transform var(--dur-slow) var(--ease-out);
-    will-change: opacity, transform;
-  }
-
-  [data-reveal].is-visible {
-    opacity: 1;
-    transform: none;
-  }
-
-  /* ---- D1 兩房溫差到體感層（ROADMAP-v5）------------------------------------
-     把暗/亮的差異從「資訊層（換底色）」帶到「體感層（換體溫）」：同一套入場機制，
-     不同的落定深度。暗房＝沉入、屏息（更深的落定，像影像浮上暗牆）；亮房＝鬆開、
-     閱讀靜默（更淺、更輕的安定）。時長仍走既有 --dur-slow token，不新增動態方言
-     （DoD 第八問）；只調空間起點。reduced-motion 下方統一凍結（見檔尾全域規則）。 */
-  html[data-room='dark'] [data-reveal] {
-    transform: translateY(26px);
-  }
-
-  html[data-room='light'] [data-reveal] {
-    transform: translateY(8px);
-  }
-
   /* ---- 放映模式（Projection）：滿版暗場・序列翻閱・顯影 --------------- */
   .pjx {
     position: fixed;
@@ -84,14 +57,6 @@
   /* 亮房（閱讀）放映＝安靜亮場：不喚機器（無綠括弧／無簽名／無快門，見 §15 point 4）。 */
   .pjx.pjx--light {
     background: color-mix(in oklab, var(--paper) 97%, white);
-  }
-
-  .pjx--light .pjx__c {
-    display: none;
-  }
-
-  .pjx--light .pjx__sig {
-    display: none;
   }
 
   .pjx--light .pjx__close,
@@ -136,74 +101,6 @@
     justify-content: center;
     max-width: 100%;
     max-height: 100%;
-  }
-
-  /* 機器擷取：四角綠括弧，每格落定時 snap-in（凝視/監視母題，呼應全站準星）。 */
-  .pjx__c {
-    position: absolute;
-    width: 18px;
-    height: 18px;
-    border: 1.5px solid var(--accent);
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .pjx__c.tl {
-    top: -9px;
-    left: -9px;
-    border-right: 0;
-    border-bottom: 0;
-  }
-
-  .pjx__c.tr {
-    top: -9px;
-    right: -9px;
-    border-left: 0;
-    border-bottom: 0;
-  }
-
-  .pjx__c.bl {
-    bottom: -9px;
-    left: -9px;
-    border-right: 0;
-    border-top: 0;
-  }
-
-  .pjx__c.br {
-    bottom: -9px;
-    right: -9px;
-    border-left: 0;
-    border-top: 0;
-  }
-
-  .pjx__frame.is-acquiring .pjx__c {
-    animation: pjx-acquire var(--dur) var(--ease-out);
-  }
-
-  @keyframes pjx-acquire {
-    0% {
-      opacity: 0;
-      transform: scale(1.6);
-    }
-
-    35% {
-      opacity: 1;
-    }
-
-    100% {
-      opacity: 0;
-      transform: scale(1);
-    }
-  }
-
-  .pjx.is-zoomed .pjx__c {
-    display: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .pjx__frame.is-acquiring .pjx__c {
-      animation: none;
-    }
   }
 
   .pjx__img {
@@ -346,10 +243,6 @@
   }
 
   .pjx__count:empty {
-    display: none;
-  }
-
-  .pjx__sig:empty {
     display: none;
   }
 
@@ -723,8 +616,4 @@
     transition-duration: 0.01ms !important;
   }
 
-  [data-reveal] {
-    opacity: 1;
-    transform: none;
-  }
 }

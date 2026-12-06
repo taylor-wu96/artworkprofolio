@@ -1,0 +1,151 @@
+/* =========================================================================
+   影像（gallery）內頁 —— v8 新系統第一塊（自 legacy components 層搬出）。
+
+   參照杉本博司、川內倫子的作品頁：作品原比例、四周留白，旁邊一張安靜的
+   展籤；沒有疊在影像上的漸層、沒有大號機器編號、沒有捲動掀開的動畫。
+   作品可以有自己的顯影（lqip → 清晰，由 Plate 負責），框不演戲。
+
+   放在全域 components 層、而非頁面 scoped <style>：Astro ClientRouter 換頁時
+   scoped 樣式會短暫失效，版面會塌（見 memory: vt-grid-cjk-collapse）。
+   ========================================================================= */
+@layer components {
+  /* =======================================================================
+     D：攝影集對頁。封面與內頁同一條「等面積」規則——封面就是第一張，
+     不放大、不宣告。展籤（標題／頁碼／圖說）住在左欄、與作品下緣對齊；
+     作品住在右欄、左緣對齊同一條線。窄螢幕退成單欄：作品在上、展籤在下。
+     ======================================================================= */
+  .gallery-layout {
+    --lin: min(60svh, 38rem); /* 等面積方形邊長：橫、直幅份量對等 */
+    --maxh: 80svh; /* 極端長幅限高 */
+    --seq-gap: clamp(var(--space-2xl), 16vh, var(--space-4xl));
+  }
+
+  /* ---- 共用：一張作品＋一張展籤 ------------------------------------------ */
+  .work__hero,
+  .gallery-item {
+    --ar: 1.333; /* 由頁面以原比例覆寫 */
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  /* 作品寬：等視覺重量（equal area）——寬 = --lin × √比例 → 面積恆定。 */
+  .work__hero .plate,
+  .gallery-item__media {
+    width: min(100%, calc(var(--lin) * var(--ar)), calc(var(--maxh) * var(--ar)));
+  }
+  @supports (width: calc(1px * sqrt(2))) {
+    .work__hero .plate,
+    .gallery-item__media {
+      width: min(100%, calc(var(--lin) * sqrt(var(--ar))), calc(var(--maxh) * var(--ar)));
+    }
+  }
+  .gallery-item__media .plate {
+    width: 100%;
+  }
+
+  /* ---- 封面 --------------------------------------------------------------- */
+  .work__hero {
+    margin-block: clamp(1.5rem, 5vh, 3.5rem) var(--seq-gap);
+  }
+  .work__hero-cap {
+    order: -1; /* 窄螢幕：標題在作品之上，作品下方的頁碼圖說與序列每張一致 */
+    margin-bottom: clamp(1.5rem, 4vh, 2.5rem);
+  }
+  .work__hero-eyebrow {
+    display: block;
+    margin-bottom: 0.6rem;
+  }
+  .work__hero-title {
+    font-family: var(--font-title);
+    font-size: clamp(1.5rem, 3vw, 2.3rem);
+    font-weight: var(--fw-regular);
+    line-height: 1.2;
+    letter-spacing: 0.05em;
+    color: var(--text);
+    max-width: 22ch;
+  }
+  .work__hero-meta {
+    margin-top: clamp(0.6rem, 1.6vh, 0.9rem);
+  }
+  /* 展籤欄：窄螢幕拆開（標題上、頁碼圖說下）；寬螢幕成為左欄。 */
+  .work__hero-side {
+    display: contents;
+  }
+
+  /* ---- 序列：一張接一張，像翻一本攝影集 ---------------------------------- */
+  .plates--gallery {
+    margin-top: 0; /* 封面已留下一段序列間距 */
+    display: flex;
+    flex-direction: column;
+    gap: var(--seq-gap);
+  }
+  /* 頁碼＋圖說：窄螢幕在作品下方、與作品左緣對齊。編號縮成小字，只是頁碼。 */
+  .gallery-item__aside {
+    margin-top: 0.85rem;
+    display: flex;
+    gap: 1.1rem;
+    align-items: baseline;
+  }
+  .gallery-item__num {
+    flex: none;
+    display: flex;
+    align-items: baseline;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--step--2);
+    letter-spacing: 0.06em;
+    line-height: 1.7;
+    color: var(--text-dim);
+  }
+  .gallery-caption {
+    font-size: var(--step--1);
+    letter-spacing: 0.02em;
+    line-height: 1.7;
+    color: var(--text-dim);
+    max-width: var(--measure);
+    margin: 0;
+  }
+
+  /* ---- 寬螢幕：對頁——左欄展籤、右欄作品，下緣對齊 ------------------------ */
+  @media (min-width: 56rem) {
+    .work__hero,
+    .gallery-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+      column-gap: clamp(2rem, 5vw, 5rem);
+      align-items: end;
+    }
+    .work__hero .plate,
+    .gallery-item__media {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .work__hero-side,
+    .gallery-item__aside {
+      grid-column: 1;
+      grid-row: 1;
+      margin: 0;
+      padding-bottom: 0.15rem;
+    }
+    .gallery-item__aside {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.35rem;
+    }
+    .work__hero-cap {
+      margin: 0;
+    }
+    /* 兼任 01 的封面：標題貼齊作品上緣，頁碼與圖說貼齊下緣（同序列每一張）。 */
+    .work__hero-side {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: clamp(1.5rem, 4vh, 2.5rem);
+      align-self: stretch;
+    }
+    .work__hero-side .gallery-item__aside {
+      margin-top: auto;
+      padding-bottom: 0;
+    }
+  }
+}

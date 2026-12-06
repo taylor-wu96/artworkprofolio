@@ -6,8 +6,7 @@ import { PortableText } from 'astro-portabletext';
 import PortableImage from '../../components/PortableImage.astro';
 import Sidenote from '../../components/Sidenote.astro';
 import Plate from '../../components/Plate.astro';
-import { archiveSignature, readExif } from '../../lib/signature.js';
-import { signatureGlyph } from '../../lib/glyph.js';
+import { readExif } from '../../lib/signature.js';
 import { ogImageUrl } from '../../lib/og.js';
 
 export async function getStaticPaths() {
@@ -29,9 +28,16 @@ const fmtDate = (d) =>
 const category = post.category || 'artwork';
 const activeSection = category === 'gallery' ? 'gallery' : (category === 'essay' ? 'writings' : 'works');
 const labelName = category === 'gallery' ? '影像 / Gallery' : (category === 'essay' ? '創作 / Essay' : '作品 / Work');
+
+// 影像集：封面若就是序列第一張（同一個 asset），封面兼任 01，序列不再重複這張。
+const coverIsFirst =
+  category === 'gallery' &&
+  !!post.cover?.asset?._id &&
+  post.cover.asset._id === post.gallery?.[0]?.asset?._id;
+// 封面展籤：一般是 figcaption；兼任 01 時讓位給 01 的圖說（放映 lightbox 讀第一個 figcaption）。
+const CapTag = coverIsFirst ? 'div' : 'figcaption';
 // 房間：散文＝亮房（閱讀），作品/影像＝暗房（圖錄）。見 DESIGN §1。
 const room = category === 'essay' ? 'light' : 'dark';
-const sig = archiveSignature(slug, post.capture, post.cover?.asset?.metadata);
 
 // 所屬系列 ＋ 在序列中的位置（第 N / M）。
 const seriesInfo = (() => {
@@ -113,7 +119,7 @@ const statement = (() => {
 
     {category === 'essay' ? (
       /* --- 散文創作排版 --- */
-      <div class="essay-layout" data-reveal data-read-progress>
+      <div class="essay-layout">
         <header class="essay-header">
           <span class="label essay-label">{labelName}</span>
           <h2 class="essay-title">{post.title}</h2>
@@ -152,35 +158,51 @@ const statement = (() => {
     ) : category === 'gallery' ? (
       /* --- 影像集排版 --- */
       <div class="gallery-layout">
-        {/* 封面滿版領銜到場，標題與 meta 疊在影像下緣（produx /studio 模型・creator 回饋
-            2026-06-30）。影像第一眼撞進來，文字是其上的圖說，不再孤浮於上半屏死黑。 */}
+        {/* v8（D）：封面與內頁等大，是這本攝影集的第一張；標題與 meta 是左欄展籤。
+            封面若就是序列 01（同一個 asset），只出現一次：封面兼任 01，序列從 02 起。 */}
         {post.cover ? (
-          <figure class="work__hero">
+          <figure
+            class="work__hero"
+            style={`--ar:${post.cover.asset?.metadata?.dimensions?.aspectRatio ?? 1.5}`}
+            data-pjx-n={coverIsFirst ? 1 : undefined}
+            data-pjx-total={coverIsFirst ? post.gallery.length : undefined}
+          >
             <Plate
               image={post.cover}
               class="work__hero-img"
-              width={2400}
-              full={2800}
+              width={2000}
+              full={2600}
               zoomable
               reveal
-              sizes="100vw"
+              sizes="(min-width: 720px) 60vh, 100vw"
               alt={post.title}
               transitionName={`cover-${slug}`}
             />
-            <figcaption class="work__hero-cap">
-              <span class="label work__hero-eyebrow">{labelName}</span>
-              <h1 class="work__hero-title">{post.title}</h1>
-              <div class="work__meta work__hero-meta">
-                <span>{fmtDate(post.publishedAt)}</span>
-                {post.themes?.length > 0 &&
-                  post.themes.map((t) => <a href={`/themes/${t.slug}`}>{t.title}</a>)}
-                {seriesInfo && (
-                  <a href={`/series/${seriesInfo.slug}`}>
-                    系列 · {seriesInfo.title}{seriesInfo.pos ? ` ${seriesInfo.pos}/${seriesInfo.total}` : ''}
-                  </a>
-                )}
-              </div>
-            </figcaption>
+            <div class="work__hero-side">
+              <CapTag class="work__hero-cap">
+                <span class="label work__hero-eyebrow">{labelName}</span>
+                <h1 class="work__hero-title">{post.title}</h1>
+                <div class="work__meta work__hero-meta">
+                  <span>{fmtDate(post.publishedAt)}</span>
+                  {post.themes?.length > 0 &&
+                    post.themes.map((t) => <a href={`/themes/${t.slug}`}>{t.title}</a>)}
+                  {seriesInfo && (
+                    <a href={`/series/${seriesInfo.slug}`}>
+                      系列 · {seriesInfo.title}{seriesInfo.pos ? ` ${seriesInfo.pos}/${seriesInfo.total}` : ''}
+                    </a>
+                  )}
+                </div>
+              </CapTag>
+              {coverIsFirst && (
+                <div class="gallery-item__aside">
+                  <div class="gallery-item__num">
+                    <span class="gallery-item__n">01</span>
+                    <span class="gallery-item__total">／{String(post.gallery.length).padStart(2, '0')}</span>
+                  </div>
+                  {post.gallery[0].caption && <figcaption class="gallery-caption">{post.gallery[0].caption}</figcaption>}
+                </div>
+              )}
+            </div>
           </figure>
         ) : (
           /* 無封面退回純文字標頭（不丟資訊）。 */
@@ -200,17 +222,9 @@ const statement = (() => {
           </header>
         )}
 
-        {/* 機器讀檔 chrome 降到影像之下：資料條／簽名章／拍攝參數／真 EXIF，安靜成檔案註腳。 */}
-        {(sig.real || captureMeta.length > 0 || exif.length > 0) && (
+        {/* 拍攝參數／真 EXIF 降到影像之下，安靜成檔案註腳（v8：資料條與簽名章已移除）。 */}
+        {(captureMeta.length > 0 || exif.length > 0) && (
           <div class="work__filemeta grid-12">
-            {sig.real && (
-              <p class="data-strip work__data">
-                {sig.coord && <span>{sig.coord}</span>}
-                <span class="data-strip__sig">{sig.code}</span>
-                <span>CH.{sig.channel}</span>
-              </p>
-            )}
-            <div class="work__glyph" set:html={signatureGlyph(slug, { size: 44 })} />
             {captureMeta.length > 0 && (
               <p class="work__capture">
                 {captureMeta.map((m) => <span>{m}</span>)}
@@ -237,17 +251,15 @@ const statement = (() => {
 
         {post.gallery?.length > 0 && (
           <div class="plates plates--gallery">
-            {post.gallery.map((img, i) => (
-              /* 兩欄：左＝大編號＋圖說「文」（≥md sticky 隨影像並行），右＝影像（捲動顯影動畫）。
+            {post.gallery.map((img, i) => (coverIsFirst && i === 0) ? null : (
+              /* v8：單欄置中——作品在上、頁碼與圖說在下。
                  figcaption 仍留在 figure 內——放映 lightbox 由此讀圖說，不破。 */
-              <figure class="gallery-item">
-                <div class="gallery-item__aside">
-                  <div class="gallery-item__num">
-                    <span class="gallery-item__n">{String(i + 1).padStart(2, '0')}</span>
-                    <span class="gallery-item__total">／{String(post.gallery.length).padStart(2, '0')}</span>
-                  </div>
-                  {img.caption && <figcaption class="gallery-caption">{img.caption}</figcaption>}
-                </div>
+              <figure
+                class="gallery-item"
+                style={`--ar:${img.asset?.metadata?.dimensions?.aspectRatio ?? 1.333}`}
+                data-pjx-n={i + 1}
+                data-pjx-total={post.gallery.length}
+              >
                 <div class="gallery-item__media">
                   <Plate
                     image={img}
@@ -258,6 +270,13 @@ const statement = (() => {
                     alt={img.caption ?? ''}
                     loading="lazy"
                   />
+                </div>
+                <div class="gallery-item__aside">
+                  <div class="gallery-item__num">
+                    <span class="gallery-item__n">{String(i + 1).padStart(2, '0')}</span>
+                    <span class="gallery-item__total">／{String(post.gallery.length).padStart(2, '0')}</span>
+                  </div>
+                  {img.caption && <figcaption class="gallery-caption">{img.caption}</figcaption>}
                 </div>
               </figure>
             ))}
@@ -280,15 +299,6 @@ const statement = (() => {
               </a>
             )}
           </div>
-          {/* S1 誠實化：有真座標/年份才顯示資料條，否則沉默（不捏造觀看痕跡）。 */}
-          {sig.real && (
-            <p class="data-strip work__data">
-              {sig.coord && <span>{sig.coord}</span>}
-              <span class="data-strip__sig">{sig.code}</span>
-              <span>CH.{sig.channel}</span>
-            </p>
-          )}
-          <div class="work__glyph" set:html={signatureGlyph(slug, { size: 44 })} />
           {captureMeta.length > 0 && (
             <p class="work__capture">
               {captureMeta.map((m) => <span>{m}</span>)}
@@ -334,7 +344,7 @@ const statement = (() => {
             <span class="label artwork-plates__label">其他視圖 / Other Views</span>
             <div class="plates">
               {post.gallery.map((img) => (
-                <figure data-reveal>
+                <figure>
                   <Plate
                     image={img}
                     width={2000}
@@ -402,65 +412,10 @@ const statement = (() => {
 
 <style>
   @layer pages {
-    /* ---- 影像集內頁：封面滿版 + 標題疊圖（produx /studio 模型・creator 回饋 2026-06-30）----
-       封面 100vw 滿版領銜（自然比例、不裁切，DESIGN §五），標題與 meta 疊在影像下緣的
-       漸層遮罩上；機器 chrome 全降到影像之下。治「標題孤浮於上半屏死黑」的根因。 */
-    .work__hero {
-      position: relative;
-      width: 100vw;
-      overflow:hidden;  
-      margin-left: calc(50% - 50vw);
-      margin-bottom: clamp(1.8rem, 5vh, 3.4rem);
-    }
-    .work__hero :global(.work__hero-img) {
-      display: block;
-      width: 100%;
-    }
-    .work__hero-cap {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      padding: clamp(3rem, 14vh, 9rem) var(--margin) clamp(1.5rem, 4.5vh, 2.8rem);
-      background: linear-gradient(
-        to top,
-        rgba(0, 0, 0, 0.76) 0%,
-        rgba(0, 0, 0, 0.42) 40%,
-        rgba(0, 0, 0, 0) 100%
-      );
-    }
-    .work__hero-eyebrow {
-      display: block;
-      margin-bottom: 0.75rem;
-      color: color-mix(in oklab, var(--paper) 62%, transparent);
-    }
-    .work__hero-title {
-      font-family: var(--font-title);
-      font-size: clamp(1.5rem, 3vw, 2.3rem);
-      font-weight: var(--fw-regular);
-      line-height: 1.2;
-      letter-spacing: 0.05em;
-      color: var(--paper);
-      max-width: 22ch;
-    }
-    .work__hero-meta {
-      margin-top: clamp(0.7rem, 2vh, 1.1rem);
-      color: color-mix(in oklab, var(--paper) 70%, transparent);
-    }
-    .work__hero-meta a:hover {
-      color: var(--paper);
-    }
-
-    /* 機器 chrome 降到影像之下，在 12 欄內安靜成檔案註腳。 */
+    /* 拍攝參數／EXIF 在影像之下，於 12 欄內安靜成檔案註腳。 */
     .work__filemeta {
       margin-bottom: clamp(2.5rem, 7vh, 5rem);
       align-items: start;
-    }
-
-    /* 作品頭部資料條（Ikeda 式檔案座標）*/
-    .work__data {
-      grid-column: 1 / -1;
-      margin-top: 0.9rem;
     }
 
     /* 散文專屬精緻排版 */
@@ -500,7 +455,6 @@ const statement = (() => {
     }
     .essay-theme-link {
       border-bottom: 1px solid transparent;
-      transition: border-color var(--dur-fast) var(--ease);
     }
     /* 綠已退出內文/介面 hover（DESIGN §8）：主題連結用墨色細線。 */
     .essay-theme-link:hover {
@@ -510,7 +464,7 @@ const statement = (() => {
     :global(.essay-cover) {
       width: 100%;
       margin-bottom: clamp(3rem, 8vh, 5rem);
-      border: 1px solid var(--line);
+      /* v8：不再替作品描邊框——白盒子裡作品自己成立。 */
     }
 
     .prose--essay {
@@ -699,7 +653,6 @@ const statement = (() => {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
     }
     .post-nav__rinfo {
       display: flex;
@@ -710,7 +663,10 @@ const statement = (() => {
     .post-nav__rtitle {
       font-size: var(--step-0);
       color: var(--text);
-      transition: color var(--dur) var(--ease);
+      text-decoration: underline;
+      text-decoration-color: transparent;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
     }
     .post-nav__rkind {
       font-size: var(--step--2);
@@ -718,12 +674,9 @@ const statement = (() => {
       text-transform: uppercase;
       color: var(--text-dim);
     }
+    /* v8：hover 不再縮放或變暗縮圖（作品不被改動），只讓標題出現底線，瞬時。 */
     .post-nav__item a:hover .post-nav__rtitle {
-      color: var(--accent);
-    }
-    .post-nav__item a:hover .post-nav__thumb img {
-      opacity: 0.82;
-      transform: scale(1.03);
+      text-decoration-color: currentColor;
     }
 
     /* 上下篇 —— 兩半骨架，綠色方向訊號（可前進的活路）。 */
@@ -738,7 +691,6 @@ const statement = (() => {
       gap: 0.5rem;
       padding: 1.3rem 1.4rem 0.4rem 0;
       border-top: 1px solid var(--line);
-      transition: border-color var(--dur) var(--ease);
     }
     .post-nav__step--next {
       text-align: right;
@@ -755,27 +707,18 @@ const statement = (() => {
     .post-nav__arrow {
       display: inline-block;
       color: var(--accent);
-      transition: transform var(--dur) var(--ease);
     }
     .post-nav__name {
       font-size: var(--step-1);
       line-height: 1.3;
       color: var(--text-muted);
-      transition: color var(--dur) var(--ease);
     }
     .post-nav__step:hover {
-      border-color: var(--accent);
+      border-color: var(--text);
     }
     .post-nav__step:hover .post-nav__name {
       color: var(--text);
     }
-    .post-nav__step:not(.post-nav__step--next):hover .post-nav__arrow {
-      transform: translateX(-0.25rem);
-    }
-    .post-nav__step--next:hover .post-nav__arrow {
-      transform: translateX(0.25rem);
-    }
-
     /* 暗房（圖錄）：related 改縮圖網格——展牆語境，視覺優先。 */
     .post-nav:not(.post-nav--essay) .post-nav__related {
       display: grid;
