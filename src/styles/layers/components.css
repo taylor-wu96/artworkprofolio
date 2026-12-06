@@ -292,14 +292,11 @@
   /* 進門退一步（ROADMAP-v4 B1・痛點2）：作品/影像集/互動內頁的標頭原本貼著黏性
      導覽下緣（只有 .essay-layout 自帶頂距）。統一吃 --page-top 母距治根；散文版型
      已自有 padding，不在此列。原孤兒 .work 規則（無任何頁面使用）已移除。 */
-  /* 待決（套件安全更新時發現）：上方系列區塊多出的一個註解結尾讓瀏覽器一直丟掉
-     下面這條規則，線上從未生效。Astro 7 的 CSS 壓縮器不接受那個多餘符號，故移除；
-     為保持畫面不變，這條先維持停用，是否啟用由作者決定。
+  /* 待決：此規則因上方多餘的註解結尾從未生效（Astro 7 升級時發現），維持停用待作者決定。
   .artwork-layout,
   .gallery-layout {
     padding-block-start: var(--page-top);
-  }
-  */
+  } */
 
   .work__header {
     margin-top: var(--rhythm-b);
