@@ -82,99 +82,101 @@ const fmtDate = (d) =>
 </Base>
 
 <style>
-  /* ---- 印樣（contact sheet）：影像集專屬展演 ----------------------------
-     統一 3:2 格密排成「一捲」，每格＝一個影像集封面。與首頁作品流（單欄、
-     不裁切、敬畏式）刻意分化：影像是複數，故密、故規整如膠捲。
-     裁切僅用於索引格（同 post-nav 慣例）；主呈現的不裁切在詳情頁成立。 */
-  .contact-sheet {
-    list-style: none;
-    margin: 0;
-    padding-inline: 0; /* 清掉 <ol> 預設 padding-inline-start:40px，否則整欄右偏、左右不對稱 */
-    padding-block: clamp(1.5rem, 4vh, 3rem);
-    display: grid;
-    /* 直幅手機＝單欄：格放大到看得清、簽名收成 1–2 行（DESIGN §14.2）。
-       印樣的「密排」是平板/桌機的展演，手機優先清晰。 */
-    grid-template-columns: 1fr;
-    gap: clamp(1.8rem, 5vh, 2.6rem);
-  }
-  @media (min-width: 560px) {
+  @layer pages {
+    /* ---- 印樣（contact sheet）：影像集專屬展演 ----------------------------
+       統一 3:2 格密排成「一捲」，每格＝一個影像集封面。與首頁作品流（單欄、
+       不裁切、敬畏式）刻意分化：影像是複數，故密、故規整如膠捲。
+       裁切僅用於索引格（同 post-nav 慣例）；主呈現的不裁切在詳情頁成立。 */
     .contact-sheet {
-      grid-template-columns: repeat(2, 1fr);
-      gap: clamp(1.4rem, 3vw, 2.6rem) clamp(1rem, 2.5vw, 2rem);
+      list-style: none;
+      margin: 0;
+      padding-inline: 0; /* 清掉 <ol> 預設 padding-inline-start:40px，否則整欄右偏、左右不對稱 */
+      padding-block: clamp(1.5rem, 4vh, 3rem);
+      display: grid;
+      /* 直幅手機＝單欄：格放大到看得清、簽名收成 1–2 行（DESIGN §14.2）。
+         印樣的「密排」是平板/桌機的展演，手機優先清晰。 */
+      grid-template-columns: 1fr;
+      gap: clamp(1.8rem, 5vh, 2.6rem);
     }
-  }
-  @media (min-width: 980px) {
-    .contact-sheet { grid-template-columns: repeat(3, 1fr); }
-  }
+    @media (min-width: 560px) {
+      .contact-sheet {
+        grid-template-columns: repeat(2, 1fr);
+        gap: clamp(1.4rem, 3vw, 2.6rem) clamp(1rem, 2.5vw, 2rem);
+      }
+    }
+    @media (min-width: 980px) {
+      .contact-sheet { grid-template-columns: repeat(3, 1fr); }
+    }
 
-  .cs-frame {
-    position: relative;
-    display: block;
-    aspect-ratio: 3 / 2; /* 35mm 膠捲比例：印樣的母題 */
-    overflow: hidden;
-    /* 編框與灰底已移除（creator 回饋 2026-06-30）：影像直接 bleed 進暗房，
-       不再是浮在灰色塊上的幻燈片。載入前的佔位底交給 Plate 自身的 --plate-bg。 */
-    background: transparent;
-  }
-  /* 把 Plate 的自然比例框約束成統一 3:2 cover——印樣需要規整的格。
-     覆寫 Plate 內聯的 aspect-ratio（故用 !important，範圍鎖在印樣格內）。 */
-  .cs-frame :global(.cs-plate) {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    aspect-ratio: auto !important;
-    border: 0;
-  }
-  .cs-frame :global(.cs-plate__img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  /* 格角標（格 01）與 WIP 方塊已移除（creator 回饋 2026-06-30）：框沒了之後它們
-     讀作浮在影像上的殘餘 chrome。影像獨自呈現，編目交給圖下的文字。 */
-  .cs-frame__placeholder {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-dim);
-    font-size: var(--step--2);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-  }
+    .cs-frame {
+      position: relative;
+      display: block;
+      aspect-ratio: 3 / 2; /* 35mm 膠捲比例：印樣的母題 */
+      overflow: hidden;
+      /* 編框與灰底已移除（creator 回饋 2026-06-30）：影像直接 bleed 進暗房，
+         不再是浮在灰色塊上的幻燈片。載入前的佔位底交給 Plate 自身的 --plate-bg。 */
+      background: transparent;
+    }
+    /* 把 Plate 的自然比例框約束成統一 3:2 cover——印樣需要規整的格。
+       覆寫 Plate 內聯的 aspect-ratio（故用 !important，範圍鎖在印樣格內）。 */
+    .cs-frame :global(.cs-plate) {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      aspect-ratio: auto !important;
+      border: 0;
+    }
+    .cs-frame :global(.cs-plate__img) {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    /* 格角標（格 01）與 WIP 方塊已移除（creator 回饋 2026-06-30）：框沒了之後它們
+       讀作浮在影像上的殘餘 chrome。影像獨自呈現，編目交給圖下的文字。 */
+    .cs-frame__placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-dim);
+      font-size: var(--step--2);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
 
-  /* 圖下文字：標題（明體 CJK／Helvetica 拉丁）＋日期＋精緻化的資料條。 */
-  .cs-cell__info {
-    margin-top: clamp(0.85rem, 1.6vh, 1.15rem);
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-  .cs-cell__title {
-    font-family: var(--font-title);
-    font-size: var(--step-1);
-    font-weight: var(--fw-regular); /* 暗房展覽輕量 */
-    letter-spacing: 0.01em;
-    line-height: 1.25;
-    color: var(--text);
-    transition: color var(--dur) var(--ease);
-  }
-  .cs-cell:hover .cs-cell__title {
-    color: var(--accent); /* 被觸碰的生機（DESIGN §8 互動訊號） */
-  }
-  .cs-cell__meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.8rem;
-    align-items: baseline;
-  }
-  /* 資料條精緻化：更小、更淡、更寬字距——退成近乎潛意識的識別細節（Ikeda）。 */
-  .cs-cell__sig {
-    font-size: var(--step--2);
-    letter-spacing: 0.08em;
-    color: var(--text-dim);
-    opacity: 0.7;
+    /* 圖下文字：標題（明體 CJK／Helvetica 拉丁）＋日期＋精緻化的資料條。 */
+    .cs-cell__info {
+      margin-top: clamp(0.85rem, 1.6vh, 1.15rem);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .cs-cell__title {
+      font-family: var(--font-title);
+      font-size: var(--step-1);
+      font-weight: var(--fw-regular); /* 暗房展覽輕量 */
+      letter-spacing: 0.01em;
+      line-height: 1.25;
+      color: var(--text);
+      transition: color var(--dur) var(--ease);
+    }
+    .cs-cell:hover .cs-cell__title {
+      color: var(--accent); /* 被觸碰的生機（DESIGN §8 互動訊號） */
+    }
+    .cs-cell__meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      align-items: baseline;
+    }
+    /* 資料條精緻化：更小、更淡、更寬字距——退成近乎潛意識的識別細節（Ikeda）。 */
+    .cs-cell__sig {
+      font-size: var(--step--2);
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      opacity: 0.7;
+    }
   }
 </style>

@@ -1,26 +1,23 @@
 /* =========================================================================
-   灰階・生機・門檻 — 攝影 zine（v2）
-   依據：DESIGN.md v2（落地）＋ .agents/skills/Design.md（母文件通則）
-   定調：整站是灰階的、安靜衰敗的空間；綠是裡面唯一還活著的東西——稀少、克制。
-   兩個房間：亮房（閱讀，宋體內文）／暗房（圖錄・作品・3D）。共用 12 欄脊椎。
-   規則：無卡片、無陰影、無漸層（藝術品/光場除外）、影像不裁切。
+   全站樣式入口（ROADMAP-v8 · S1「圍起來」）
 
-   ── 組織（v2.x・階段 I）───────────────────────────────────────────────
-   1016 行單檔已拆成 CSS cascade layers，依「原始碼區塊順序」宣告層序，
-   使層疊結果與拆檔前等價（layer 優先於 specificity，故層序＝原區塊順序）。
-     tokens      原色／字體／地基 token／語意表面（亮房預設＋暗房重映）
-     base        reset／排版尺度／12 欄網格
-     layout      頁首/導覽/聲音開關／光揭示轉場／HERO／區段標頭
-     components  作品檔案／作品內頁與長文／影像集／空狀態／頁尾
-     machine     觀看的機器：資料條（Ikeda）＋機器視覺準星（凝視/監視）
-     media       影像顯影／入場揭示／放映模式／全域減少動態偏好
+   為什麼這樣排：cascade layers 的規則是「後宣告的層贏；任何層外（unlayered）
+   的樣式贏過所有層，與選擇器權重無關」。v7 以前頁面 <style> 全在層外，
+   於是改 layers/*.css 常被某頁的 :global(...) 無聲蓋掉——即「一改就壞」。
+
+   層序（由低到高）：
+     legacy      舊系統整包封存（src/styles/legacy.css）。只准刪、不准加。
+     reset       新系統：歸零
+     tokens      新系統：黑白 token、字體、字級、線、間距
+     primitives  新系統：.rule .label .display .prose .invert …
+     components  元件樣式（.astro 元件內的 <style> 包在 @layer components）
+     pages       頁面版面（.astro 頁面內的 <style> 包在 @layer pages）
+
+   鐵律（tools/lint-design.mjs 執行）：
+     · .astro 的 <style> 必須整段包在 @layer components / pages 之內
+     · 任何 CSS 都不准寫在層外
    ========================================================================= */
 
-@layer tokens, base, layout, components, machine, media;
+@layer legacy, reset, tokens, primitives, components, pages;
 
-@import './layers/tokens.css';
-@import './layers/base.css';
-@import './layers/layout.css';
-@import './layers/components.css';
-@import './layers/machine.css';
-@import './layers/media.css';
+@import './legacy.css' layer(legacy);

@@ -261,7 +261,9 @@
   .hero__caption {
     position: absolute;
     left: var(--margin);
-    bottom: clamp(1.5rem, 5vh, 3.5rem);
+    /* hero 為 100svh 但起點在黏性頁首之下 → 底緣比折線低一個頁首高（桌機約 58px、
+       手機兩列約 84px）。加回 5.5rem，讓說明文字完整留在第一屏內。 */
+    bottom: calc(clamp(1.5rem, 5vh, 3.5rem) + 5.5rem);
     right: var(--margin);
     color: var(--paper);
     /* 無漸層遮罩；文字直接落在暗場邊緣 */
@@ -282,16 +284,6 @@
     max-width: 42ch;
     font-size: 0.92rem;
     color: color-mix(in oklab, var(--paper) 72%, transparent);
-  }
-
-  .hero__index {
-    position: absolute;
-    top: clamp(1.2rem, 4vh, 2.4rem);
-    left: var(--margin);
-    color: color-mix(in oklab, var(--paper) 60%, transparent);
-    font-size: var(--step--2);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
   }
 
   /* ---- C2 第一次接觸：入口邀請（ROADMAP-v3）---------------------------

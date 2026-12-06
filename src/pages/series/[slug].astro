@@ -84,92 +84,94 @@ const fmtYear = (d) => (d ? new Date(d).getFullYear() : '');
 </Base>
 
 <style>
-  .series__lead {
-    grid-column: 1 / -1;
-    margin-top: 1rem;
-    max-width: 52ch;
-    font-size: var(--step-0);
-    line-height: 1.7;
-    color: var(--text-muted);
-  }
-  .series__actions {
-    grid-column: 1 / -1;
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 1.2rem 1.8rem;
-  }
-  .series__count {
-    color: var(--text-dim);
-  }
-  /* 放映此系列：動線入口。綠箭頭＝可前進的活路（DESIGN §4.1 白名單）。 */
-  .project-seq {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 44px;
-    padding: 0;
-    background: none;
-    border: none;
-    font-family: var(--font-ui);
-    font-size: var(--step--1);
-    letter-spacing: 0.1em;
-    color: var(--text-muted);
-    cursor: pointer;
-    transition: color var(--dur-fast) var(--ease);
-  }
-  .project-seq__arrow {
-    color: var(--accent);
-    transition: transform var(--dur-fast) var(--ease);
-  }
-  .project-seq:hover {
-    color: var(--text);
-  }
-  .project-seq:hover .project-seq__arrow {
-    transform: translateX(0.25rem);
-  }
-  @media (prefers-reduced-motion: reduce) {
+  @layer pages {
+    .series__lead {
+      grid-column: 1 / -1;
+      margin-top: 1rem;
+      max-width: 52ch;
+      font-size: var(--step-0);
+      line-height: 1.7;
+      color: var(--text-muted);
+    }
+    .series__actions {
+      grid-column: 1 / -1;
+      margin-top: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 1.2rem 1.8rem;
+    }
+    .series__count {
+      color: var(--text-dim);
+    }
+    /* 放映此系列：動線入口。綠箭頭＝可前進的活路（DESIGN §4.1 白名單）。 */
+    .project-seq {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 44px;
+      padding: 0;
+      background: none;
+      border: none;
+      font-family: var(--font-ui);
+      font-size: var(--step--1);
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color var(--dur-fast) var(--ease);
+    }
     .project-seq__arrow {
-      transition: none;
+      color: var(--accent);
+      transition: transform var(--dur-fast) var(--ease);
     }
-  }
-  /* 序列＝編號動線（呼應放映模式的翻閱）。沿用暗房 entry 骨架。 */
-  .series-seq {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .series-seq__item {
-    padding-block: clamp(2.2rem, 6vh, 4.5rem);
-  }
-  .series-seq__meta {
-    grid-column: 1 / -1;
-    display: flex;
-    gap: 1.2rem;
-    align-items: baseline;
-    flex-wrap: wrap;
-    margin-bottom: 1.2rem;
-  }
-  .series-seq__num {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.16em;
-    font-size: var(--step--1);
-    color: var(--accent); /* 序列編號＝動線訊號（合法綠） */
-  }
-  @media (min-width: 720px) {
+    .project-seq:hover {
+      color: var(--text);
+    }
+    .project-seq:hover .project-seq__arrow {
+      transform: translateX(0.25rem);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .project-seq__arrow {
+        transition: none;
+      }
+    }
+    /* 序列＝編號動線（呼應放映模式的翻閱）。沿用暗房 entry 骨架。 */
+    .series-seq {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .series-seq__item {
+      padding-block: clamp(2.2rem, 6vh, 4.5rem);
+    }
     .series-seq__meta {
-      grid-column: 1 / 4;
-      flex-direction: column;
-      gap: 0.6rem;
-      margin-bottom: 0;
-      position: sticky;
-      top: 5rem;
-      align-self: start;
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 1.2rem;
+      align-items: baseline;
+      flex-wrap: wrap;
+      margin-bottom: 1.2rem;
     }
-    .series-seq__item .entry__plate {
-      grid-column: 4 / -1;
+    .series-seq__num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.16em;
+      font-size: var(--step--1);
+      color: var(--accent); /* 序列編號＝動線訊號（合法綠） */
+    }
+    @media (min-width: 720px) {
+      .series-seq__meta {
+        grid-column: 1 / 4;
+        flex-direction: column;
+        gap: 0.6rem;
+        margin-bottom: 0;
+        position: sticky;
+        top: 5rem;
+        align-self: start;
+      }
+      .series-seq__item .entry__plate {
+        grid-column: 4 / -1;
+      }
     }
   }
 </style>

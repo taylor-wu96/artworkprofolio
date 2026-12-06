@@ -43,12 +43,14 @@ const newestSlug = [...works].sort(
   imageAlt="潮濕的質地 攝影檔案"
 >
   <section class="hero">
-    <Sketch sketchId="light-field" variant="hero" />
-    <span class="hero__index">攝影檔案 / Archive</span>
+    {/* 《金魚塘 III》深水：II 的魚與游法，沉進 v1 的水——朦朧、潮濕、安靜。
+        捲動時沉回暗房的黑（dissolve）；底部 30% 是文字帶，魚不游進去。
+        I（goldfish-pond）、II（goldfish-pond-ii）與 light-field 退為館藏，並陳於 /lab/goldfish。 */}
+    <Sketch sketchId="goldfish-pond-iii" variant="hero" params={{ dissolve: true, textBand: 0.3 }} />
     <div class="hero__caption">
       <h1 class="hero__title">潮濕的質地</h1>
       <p class="hero__sub">
-        光如何落下、邊界如何被跨越、衰敗與生機如何在同一格底片裡共存。
+        潮濕是某種生命當中黏稠時候才會產生的介面。但每個人對於潮濕的感受都不盡然相同。看似擁有標準實則沒有標準
       </p>
     </div>
 

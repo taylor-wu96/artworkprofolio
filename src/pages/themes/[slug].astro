@@ -62,18 +62,20 @@ const total = theme.posts?.length ?? 0;
 </Base>
 
 <style>
-  /* 策展短語：與 series__lead 同語彙——主題作為「凝視的角度」而非分類抽屜。 */
-  .theme__lead {
-    grid-column: 1 / -1;
-    margin-top: 1rem;
-    max-width: 52ch;
-    font-size: var(--step-0);
-    line-height: 1.7;
-    color: var(--text-muted);
-  }
-  .theme__count {
-    grid-column: 1 / -1;
-    margin-top: 1rem;
-    color: var(--text-dim);
+  @layer pages {
+    /* 策展短語：與 series__lead 同語彙——主題作為「凝視的角度」而非分類抽屜。 */
+    .theme__lead {
+      grid-column: 1 / -1;
+      margin-top: 1rem;
+      max-width: 52ch;
+      font-size: var(--step-0);
+      line-height: 1.7;
+      color: var(--text-muted);
+    }
+    .theme__count {
+      grid-column: 1 / -1;
+      margin-top: 1rem;
+      color: var(--text-dim);
+    }
   }
 </style>

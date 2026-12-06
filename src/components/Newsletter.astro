@@ -13,9 +13,9 @@ const action = `https://buttondown.com/api/emails/embed-subscribe/${username}`;
   <div class="container subscribe__inner grid-12">
     <div class="subscribe__intro">
       <span class="label">通訊 / Subscribe</span>
-      <h2 id="subscribe-heading" class="subscribe__title">新作發表時，收到一封信</h2>
+      <h2 id="subscribe-heading" class="subscribe__title">如果你也對我的創作有一點點好奇</h2>
       <p class="subscribe__note">
-        不定期、無廣告。關於光、門檻與衰敗的新影像與書寫。
+        紀錄一些自然的、不經意的、瑣碎的。表面看起來不值一提，卻是生活的一部分。潮濕的質地。
       </p>
     </div>
 
@@ -52,86 +52,90 @@ const action = `https://buttondown.com/api/emails/embed-subscribe/${username}`;
 </section>
 
 <style>
-  .subscribe {
-    border-top: 1px solid var(--line);
-    padding-block: clamp(3.5rem, 10vh, 7rem);
-  }
-  .subscribe__inner {
-    row-gap: clamp(1.6rem, 5vh, 2.6rem);
-    align-items: end;
-  }
-  .subscribe__intro {
-    grid-column: 1 / -1;
-  }
-  .subscribe__title {
-    margin-top: 0.7rem;
-    font-size: clamp(1.5rem, 3.6vw, 2.4rem);
-    font-weight: 500;
-    letter-spacing: -0.015em;
-    line-height: 1.1;
-  }
-  .subscribe__note {
-    margin-top: 0.8rem;
-    max-width: 38ch;
-    font-size: 0.92rem;
-    color: var(--text-dim);
-  }
-  .subscribe__form {
-    grid-column: 1 / -1;
-  }
-  .subscribe__field {
-    display: flex;
-    align-items: baseline;
-    gap: 1rem;
-    max-width: 32rem;
-    border-bottom: 1px solid var(--text);
-    padding-bottom: 0.6rem;
-  }
-  .subscribe__input {
-    flex: 1;
-    background: none;
-    border: none;
-    color: var(--text);
-    font: inherit;
-    font-size: 1.05rem;
-    padding: 0;
-  }
-  .subscribe__input::placeholder {
-    color: var(--text-dim);
-  }
-  .subscribe__input:focus {
-    outline: none;
-  }
-  .subscribe__submit {
-    background: none;
-    border: none;
-    cursor: pointer;
-    color: var(--text);
-    font: inherit;
-    font-size: 0.72rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    padding: 0;
-    transition: color var(--dur) var(--ease);
-  }
-  .subscribe__submit:hover {
-    color: var(--text-dim);
-  }
-  .subscribe__msg {
-    margin-top: 0.9rem;
-    min-height: 1.2em;
-    font-size: 0.78rem;
-    letter-spacing: 0.04em;
-    color: var(--text-dim);
-  }
-
-  @media (min-width: 720px) {
+  @layer components {
+    .subscribe {
+      border-top: 1px solid var(--line);
+      padding-block: clamp(3.5rem, 10vh, 7rem);
+    }
+    .subscribe__inner {
+      row-gap: clamp(1.6rem, 5vh, 2.6rem);
+      align-items: end;
+    }
     .subscribe__intro {
-      grid-column: 1 / 7;
+      grid-column: 1 / -1;
+    }
+    .subscribe__title {
+      margin-top: 0.7rem;
+      font-size: clamp(1.5rem, 3.6vw, 2.4rem);
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      line-height: 1.1;
+      /* 兩行等長斷行，避免最後一行只剩一兩個字（孤字）。 */
+      text-wrap: balance;
+    }
+    .subscribe__note {
+      margin-top: 0.8rem;
+      max-width: 38ch;
+      font-size: 0.92rem;
+      color: var(--text-dim);
     }
     .subscribe__form {
-      grid-column: 8 / -1;
+      grid-column: 1 / -1;
+    }
+    .subscribe__field {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      max-width: 32rem;
+      border-bottom: 1px solid var(--text);
+      padding-bottom: 0.6rem;
+    }
+    .subscribe__input {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text);
+      font: inherit;
+      font-size: 1.05rem;
+      padding: 0;
+    }
+    .subscribe__input::placeholder {
+      color: var(--text-dim);
+    }
+    .subscribe__input:focus {
+      outline: none;
+    }
+    .subscribe__submit {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text);
+      font: inherit;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      padding: 0;
+      transition: color var(--dur) var(--ease);
+    }
+    .subscribe__submit:hover {
+      color: var(--text-dim);
+    }
+    .subscribe__msg {
+      margin-top: 0.9rem;
+      min-height: 1.2em;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      color: var(--text-dim);
+    }
+
+    @media (min-width: 720px) {
+      .subscribe__intro {
+        grid-column: 1 / 7;
+      }
+      .subscribe__form {
+        grid-column: 8 / -1;
+      }
     }
   }
 </style>

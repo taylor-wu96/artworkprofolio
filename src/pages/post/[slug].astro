@@ -401,422 +401,424 @@ const statement = (() => {
 </Base>
 
 <style>
-  /* ---- 影像集內頁：封面滿版 + 標題疊圖（produx /studio 模型・creator 回饋 2026-06-30）----
-     封面 100vw 滿版領銜（自然比例、不裁切，DESIGN §五），標題與 meta 疊在影像下緣的
-     漸層遮罩上；機器 chrome 全降到影像之下。治「標題孤浮於上半屏死黑」的根因。 */
-  .work__hero {
-    position: relative;
-    width: 100vw;
-    overflow:hidden;  
-    margin-left: calc(50% - 50vw);
-    margin-bottom: clamp(1.8rem, 5vh, 3.4rem);
-  }
-  .work__hero :global(.work__hero-img) {
-    display: block;
-    width: 100%;
-  }
-  .work__hero-cap {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    padding: clamp(3rem, 14vh, 9rem) var(--margin) clamp(1.5rem, 4.5vh, 2.8rem);
-    background: linear-gradient(
-      to top,
-      rgba(0, 0, 0, 0.76) 0%,
-      rgba(0, 0, 0, 0.42) 40%,
-      rgba(0, 0, 0, 0) 100%
-    );
-  }
-  .work__hero-eyebrow {
-    display: block;
-    margin-bottom: 0.75rem;
-    color: color-mix(in oklab, var(--paper) 62%, transparent);
-  }
-  .work__hero-title {
-    font-family: var(--font-title);
-    font-size: clamp(1.5rem, 3vw, 2.3rem);
-    font-weight: var(--fw-regular);
-    line-height: 1.2;
-    letter-spacing: 0.05em;
-    color: var(--paper);
-    max-width: 22ch;
-  }
-  .work__hero-meta {
-    margin-top: clamp(0.7rem, 2vh, 1.1rem);
-    color: color-mix(in oklab, var(--paper) 70%, transparent);
-  }
-  .work__hero-meta a:hover {
-    color: var(--paper);
-  }
+  @layer pages {
+    /* ---- 影像集內頁：封面滿版 + 標題疊圖（produx /studio 模型・creator 回饋 2026-06-30）----
+       封面 100vw 滿版領銜（自然比例、不裁切，DESIGN §五），標題與 meta 疊在影像下緣的
+       漸層遮罩上；機器 chrome 全降到影像之下。治「標題孤浮於上半屏死黑」的根因。 */
+    .work__hero {
+      position: relative;
+      width: 100vw;
+      overflow:hidden;  
+      margin-left: calc(50% - 50vw);
+      margin-bottom: clamp(1.8rem, 5vh, 3.4rem);
+    }
+    .work__hero :global(.work__hero-img) {
+      display: block;
+      width: 100%;
+    }
+    .work__hero-cap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: clamp(3rem, 14vh, 9rem) var(--margin) clamp(1.5rem, 4.5vh, 2.8rem);
+      background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.76) 0%,
+        rgba(0, 0, 0, 0.42) 40%,
+        rgba(0, 0, 0, 0) 100%
+      );
+    }
+    .work__hero-eyebrow {
+      display: block;
+      margin-bottom: 0.75rem;
+      color: color-mix(in oklab, var(--paper) 62%, transparent);
+    }
+    .work__hero-title {
+      font-family: var(--font-title);
+      font-size: clamp(1.5rem, 3vw, 2.3rem);
+      font-weight: var(--fw-regular);
+      line-height: 1.2;
+      letter-spacing: 0.05em;
+      color: var(--paper);
+      max-width: 22ch;
+    }
+    .work__hero-meta {
+      margin-top: clamp(0.7rem, 2vh, 1.1rem);
+      color: color-mix(in oklab, var(--paper) 70%, transparent);
+    }
+    .work__hero-meta a:hover {
+      color: var(--paper);
+    }
 
-  /* 機器 chrome 降到影像之下，在 12 欄內安靜成檔案註腳。 */
-  .work__filemeta {
-    margin-bottom: clamp(2.5rem, 7vh, 5rem);
-    align-items: start;
-  }
+    /* 機器 chrome 降到影像之下，在 12 欄內安靜成檔案註腳。 */
+    .work__filemeta {
+      margin-bottom: clamp(2.5rem, 7vh, 5rem);
+      align-items: start;
+    }
 
-  /* 作品頭部資料條（Ikeda 式檔案座標）*/
-  .work__data {
-    grid-column: 1 / -1;
-    margin-top: 0.9rem;
-  }
+    /* 作品頭部資料條（Ikeda 式檔案座標）*/
+    .work__data {
+      grid-column: 1 / -1;
+      margin-top: 0.9rem;
+    }
 
-  /* 散文專屬精緻排版 */
-  .essay-layout {
-    max-width: var(--measure);
-    margin: 0 auto;
-    padding-block: clamp(3rem, 8vh, 6rem);
-  }
-  /* 報導者式編輯標頭：靠左、與內文同軸，下緣髮絲分隔。 */
-  .essay-header {
-    text-align: left;
-    margin-bottom: clamp(2.5rem, 7vh, 4.5rem);
-    padding-bottom: clamp(1.5rem, 4vh, 2.4rem);
-    border-bottom: 1px solid var(--line);
-  }
-  .essay-label {
-    display: block;
-    margin-bottom: 1rem;
-  }
-  .essay-title {
-    font-size: clamp(1.6rem, 3.2vw, 2.2rem); /* v2.2 收斂 */
-    font-weight: var(--fw-semibold); /* 亮房閱讀：報導式半粗標題 */
-    line-height: 1.25;
-    letter-spacing: -0.015em;
-    margin-bottom: 1.2rem;
-    color: var(--text);
-  }
-  .essay-meta {
-    font-size: 0.78rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: 1.2rem;
-  }
-  .essay-theme-link {
-    border-bottom: 1px solid transparent;
-    transition: border-color var(--dur-fast) var(--ease);
-  }
-  /* 綠已退出內文/介面 hover（DESIGN §8）：主題連結用墨色細線。 */
-  .essay-theme-link:hover {
-    border-color: currentColor;
-  }
-  /* essay-cover 套在 Plate 外層 .plate（子元件，不帶本檔 scope）→ 用 :global。 */
-  :global(.essay-cover) {
-    width: 100%;
-    margin-bottom: clamp(3rem, 8vh, 5rem);
-    border: 1px solid var(--line);
-  }
+    /* 散文專屬精緻排版 */
+    .essay-layout {
+      max-width: var(--measure);
+      margin: 0 auto;
+      padding-block: clamp(3rem, 8vh, 6rem);
+    }
+    /* 報導者式編輯標頭：靠左、與內文同軸，下緣髮絲分隔。 */
+    .essay-header {
+      text-align: left;
+      margin-bottom: clamp(2.5rem, 7vh, 4.5rem);
+      padding-bottom: clamp(1.5rem, 4vh, 2.4rem);
+      border-bottom: 1px solid var(--line);
+    }
+    .essay-label {
+      display: block;
+      margin-bottom: 1rem;
+    }
+    .essay-title {
+      font-size: clamp(1.6rem, 3.2vw, 2.2rem); /* v2.2 收斂 */
+      font-weight: var(--fw-semibold); /* 亮房閱讀：報導式半粗標題 */
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      margin-bottom: 1.2rem;
+      color: var(--text);
+    }
+    .essay-meta {
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: 1.2rem;
+    }
+    .essay-theme-link {
+      border-bottom: 1px solid transparent;
+      transition: border-color var(--dur-fast) var(--ease);
+    }
+    /* 綠已退出內文/介面 hover（DESIGN §8）：主題連結用墨色細線。 */
+    .essay-theme-link:hover {
+      border-color: currentColor;
+    }
+    /* essay-cover 套在 Plate 外層 .plate（子元件，不帶本檔 scope）→ 用 :global。 */
+    :global(.essay-cover) {
+      width: 100%;
+      margin-bottom: clamp(3rem, 8vh, 5rem);
+      border: 1px solid var(--line);
+    }
 
-  .prose--essay {
-    font-family: var(--font-read);
-    font-size: var(--read-size);
-    line-height: 1.85;
-    color: var(--text-body); /* 亮房長文實墨對比（與 .prose 同步，承導言重量）*/
-    letter-spacing: 0.01em;
-  }
-  /* 導言（lead）：開場段落略大、實墨、行高更鬆，承擔開場重量。
-     用 :global——段落由 PortableText 子元件輸出，不帶本檔的 scope 屬性。 */
-  :global(.prose--essay > p:first-of-type) {
-    font-size: 1.28rem;
-    line-height: 1.8;
-    color: var(--text);
-    margin-bottom: 2rem;
-  }
+    .prose--essay {
+      font-family: var(--font-read);
+      font-size: var(--read-size);
+      line-height: 1.85;
+      color: var(--text-body); /* 亮房長文實墨對比（與 .prose 同步，承導言重量）*/
+      letter-spacing: 0.01em;
+    }
+    /* 導言（lead）：開場段落略大、實墨、行高更鬆，承擔開場重量。
+       用 :global——段落由 PortableText 子元件輸出，不帶本檔的 scope 屬性。 */
+    :global(.prose--essay > p:first-of-type) {
+      font-size: 1.28rem;
+      line-height: 1.8;
+      color: var(--text);
+      margin-bottom: 2rem;
+    }
 
-  /* 影像集 gallery 版面（.gallery-layout / .plates--gallery / .gallery-item*）已下沉到
-     全域 components 層——避開 Astro ClientRouter view-transition 後頁級 scoped 樣式
-     短暫失效導致的 grid 塌陷（中文圖說直排）。見 styles/layers/components.css。 */
+    /* 影像集 gallery 版面（.gallery-layout / .plates--gallery / .gallery-item*）已下沉到
+       全域 components 層——避開 Astro ClientRouter view-transition 後頁級 scoped 樣式
+       短暫失效導致的 grid 塌陷（中文圖說直排）。見 styles/layers/components.css。 */
 
-  /* 真實拍攝資料（半真化）：編輯說明行，中點分隔。 */
-  .work__capture {
-    grid-column: 1 / -1;
-    margin-top: 0.5rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.2rem;
-    font-size: var(--step--2);
-    letter-spacing: 0.04em;
-    color: var(--text-dim);
-  }
-  .work__capture span {
-    position: relative;
-  }
-  .work__capture span + span::before {
-    content: '·';
-    position: absolute;
-    left: -0.7rem;
-    color: var(--text-dim);
-  }
+    /* 真實拍攝資料（半真化）：編輯說明行，中點分隔。 */
+    .work__capture {
+      grid-column: 1 / -1;
+      margin-top: 0.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      font-size: var(--step--2);
+      letter-spacing: 0.04em;
+      color: var(--text-dim);
+    }
+    .work__capture span {
+      position: relative;
+    }
+    .work__capture span + span::before {
+      content: '·';
+      position: absolute;
+      left: -0.7rem;
+      color: var(--text-dim);
+    }
 
-  /* ---- 機器讀檔（真 EXIF 揭示）：等寬、克制、配角 -----------------------
-     收起時只見一行 mono 提示；展開（details）顯五參數。原生 disclosure＝
-     鍵盤／觸控／滑鼠皆可，無 JS。綠＝可被啟動的訊號（hover／open，§4.1 白名單）。 */
-  .work__exif {
-    grid-column: 1 / -1;
-    margin-top: 0.7rem;
-  }
-  .work__exif > summary {
-    list-style: none; /* 去掉原生三角 */
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    cursor: pointer;
-    width: fit-content;
-  }
-  .work__exif > summary::-webkit-details-marker {
-    display: none;
-  }
-  .work__exif__hint {
-    font-family: var(--font-mono);
-    font-size: var(--step--2);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-    transition: color var(--dur-fast) var(--ease);
-  }
-  /* 自製揭示記號：收起 ▸、展開 ▾（隨 open 旋轉），恆綠＝可啟動訊號。 */
-  .work__exif__hint::before {
-    content: '▸';
-    display: inline-block;
-    margin-right: 0.45rem;
-    color: var(--accent);
-    transition: transform var(--dur-fast) var(--ease);
-  }
-  .work__exif[open] .work__exif__hint::before {
-    transform: rotate(90deg);
-  }
-  .work__exif > summary:hover .work__exif__hint,
-  .work__exif > summary:focus-visible .work__exif__hint {
-    color: var(--accent);
-  }
-  .work__exif__row {
-    margin-top: 0.6rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.2rem;
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    font-size: var(--step--2);
-    letter-spacing: 0.06em;
-    color: var(--text-muted);
-  }
-  .work__exif__row span {
-    position: relative;
-  }
-  .work__exif__row span + span::before {
-    content: '·';
-    position: absolute;
-    left: -0.7rem;
-    color: var(--text-dim);
-  }
-  @media (prefers-reduced-motion: reduce) {
+    /* ---- 機器讀檔（真 EXIF 揭示）：等寬、克制、配角 -----------------------
+       收起時只見一行 mono 提示；展開（details）顯五參數。原生 disclosure＝
+       鍵盤／觸控／滑鼠皆可，無 JS。綠＝可被啟動的訊號（hover／open，§4.1 白名單）。 */
+    .work__exif {
+      grid-column: 1 / -1;
+      margin-top: 0.7rem;
+    }
+    .work__exif > summary {
+      list-style: none; /* 去掉原生三角 */
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      width: fit-content;
+    }
+    .work__exif > summary::-webkit-details-marker {
+      display: none;
+    }
+    .work__exif__hint {
+      font-family: var(--font-mono);
+      font-size: var(--step--2);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      transition: color var(--dur-fast) var(--ease);
+    }
+    /* 自製揭示記號：收起 ▸、展開 ▾（隨 open 旋轉），恆綠＝可啟動訊號。 */
     .work__exif__hint::before {
-      transition: none;
+      content: '▸';
+      display: inline-block;
+      margin-right: 0.45rem;
+      color: var(--accent);
+      transition: transform var(--dur-fast) var(--ease);
     }
-  }
-
-  /* ---- 作品 artwork：單格敬畏（與影像集序列分化）---------------------
-     單一主影像置中、四周大留白＝掛在暗牆上的一張印樣（Crewdson 滿版敬畏 ×
-     美術館留白）；陳述置中於 measure；附圖降格為安靜的「其他視圖」、不編號。 */
-  .artwork-layout :global(.work__cover) {
-    display: block;
-    max-width: min(100%, 62rem);
-    margin-inline: auto;
-    margin-block: clamp(2.5rem, 8vh, 6rem) clamp(3rem, 10vh, 7rem);
-  }
-  /* 陳述置中——單一作品的旁白，落在影像正下方的中軸。 */
-  .artwork-statement {
-    margin-inline: auto;
-  }
-  /* 其他視圖：次要區塊，髮絲標頭分隔，刻意更安靜、更小。 */
-  .artwork-plates {
-    margin-top: clamp(3.5rem, 10vh, 7rem);
-  }
-  .artwork-plates__label {
-    display: block;
-    max-width: var(--measure);
-    margin-inline: auto;
-    padding-bottom: 0.8rem;
-    border-bottom: 1px solid var(--line);
-    color: var(--text-dim);
-  }
-  .artwork-plates .plates {
-    margin-top: clamp(2rem, 6vh, 4rem);
-    gap: clamp(2rem, 6vh, 4rem);
-  }
-  /* 附圖不撐滿——維持次要、留白多於主影像，視覺層級清楚低於 hero。 */
-  .artwork-plates .plates :global(.plate) {
-    max-width: min(100%, 48rem);
-    margin-inline: auto;
-  }
-
-  /* ---- 檔案動線：related + 上下篇（語意 token → 隨房間自動換色）-------- */
-  .post-nav {
-    margin-top: clamp(4rem, 12vh, 8rem);
-    padding-top: clamp(1.6rem, 4vh, 2.4rem);
-    border-top: 1px solid var(--line);
-  }
-  .post-nav--essay {
-    max-width: var(--measure);
-    margin-inline: auto;
-  }
-  .post-nav__label {
-    display: block;
-    margin-bottom: clamp(1.4rem, 3vh, 2rem);
-    color: var(--text-dim);
-  }
-
-  /* related —— 預設＝閱讀（亮房）的編輯式清單：小固定縮圖＋標題，文字優先。 */
-  .post-nav__related {
-    list-style: none;
-    margin: 0 0 clamp(2.4rem, 6vh, 3.6rem);
-    padding: 0;
-  }
-  .post-nav__item a {
-    display: grid;
-    grid-template-columns: 5.5rem 1fr;
-    gap: 1.3rem;
-    align-items: center;
-    padding: 0.9rem 0;
-    border-top: 1px solid var(--line);
-  }
-  .post-nav__related li:last-child a {
-    border-bottom: 1px solid var(--line);
-  }
-  .post-nav__thumb {
-    display: block;
-    aspect-ratio: 3 / 2;
-    overflow: hidden;
-    background: color-mix(in oklab, var(--text) 6%, transparent);
-  }
-  .post-nav__thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
-  }
-  .post-nav__rinfo {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    min-width: 0;
-  }
-  .post-nav__rtitle {
-    font-size: var(--step-0);
-    color: var(--text);
-    transition: color var(--dur) var(--ease);
-  }
-  .post-nav__rkind {
-    font-size: var(--step--2);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-  }
-  .post-nav__item a:hover .post-nav__rtitle {
-    color: var(--accent);
-  }
-  .post-nav__item a:hover .post-nav__thumb img {
-    opacity: 0.82;
-    transform: scale(1.03);
-  }
-
-  /* 上下篇 —— 兩半骨架，綠色方向訊號（可前進的活路）。 */
-  .post-nav__adjacent {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-  .post-nav__step,
-  .post-nav__step--empty {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    padding: 1.3rem 1.4rem 0.4rem 0;
-    border-top: 1px solid var(--line);
-    transition: border-color var(--dur) var(--ease);
-  }
-  .post-nav__step--next {
-    text-align: right;
-    align-items: flex-end;
-    padding: 1.3rem 0 0.4rem 1.4rem;
-  }
-  .post-nav__dir {
-    font-size: var(--step--2);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-  }
-  /* 綠＝可前進的活路（DESIGN §8 互動訊號）：箭頭恆綠、hover 收攏。 */
-  .post-nav__arrow {
-    display: inline-block;
-    color: var(--accent);
-    transition: transform var(--dur) var(--ease);
-  }
-  .post-nav__name {
-    font-size: var(--step-1);
-    line-height: 1.3;
-    color: var(--text-muted);
-    transition: color var(--dur) var(--ease);
-  }
-  .post-nav__step:hover {
-    border-color: var(--accent);
-  }
-  .post-nav__step:hover .post-nav__name {
-    color: var(--text);
-  }
-  .post-nav__step:not(.post-nav__step--next):hover .post-nav__arrow {
-    transform: translateX(-0.25rem);
-  }
-  .post-nav__step--next:hover .post-nav__arrow {
-    transform: translateX(0.25rem);
-  }
-
-  /* 暗房（圖錄）：related 改縮圖網格——展牆語境，視覺優先。 */
-  .post-nav:not(.post-nav--essay) .post-nav__related {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: clamp(1rem, 2.5vw, 1.6rem);
-  }
-  .post-nav:not(.post-nav--essay) .post-nav__item a {
-    display: block;
-    gap: 0;
-    padding: 0;
-    border: 0;
-  }
-  .post-nav:not(.post-nav--essay) .post-nav__related li:last-child a {
-    border: 0;
-  }
-  .post-nav:not(.post-nav--essay) .post-nav__thumb {
-    aspect-ratio: 4 / 3;
-  }
-  .post-nav:not(.post-nav--essay) .post-nav__rinfo {
-    margin-top: 0.7rem;
-  }
-  .post-nav:not(.post-nav--essay) .post-nav__rtitle {
-    font-size: var(--step--1);
-    font-weight: var(--fw-regular);
-  }
-
-  @media (min-width: 720px) {
-    .post-nav:not(.post-nav--essay) .post-nav__related {
-      grid-template-columns: repeat(4, 1fr);
+    .work__exif[open] .work__exif__hint::before {
+      transform: rotate(90deg);
     }
-  }
-  @media (max-width: 520px) {
+    .work__exif > summary:hover .work__exif__hint,
+    .work__exif > summary:focus-visible .work__exif__hint {
+      color: var(--accent);
+    }
+    .work__exif__row {
+      margin-top: 0.6rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: var(--step--2);
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    .work__exif__row span {
+      position: relative;
+    }
+    .work__exif__row span + span::before {
+      content: '·';
+      position: absolute;
+      left: -0.7rem;
+      color: var(--text-dim);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .work__exif__hint::before {
+        transition: none;
+      }
+    }
+
+    /* ---- 作品 artwork：單格敬畏（與影像集序列分化）---------------------
+       單一主影像置中、四周大留白＝掛在暗牆上的一張印樣（Crewdson 滿版敬畏 ×
+       美術館留白）；陳述置中於 measure；附圖降格為安靜的「其他視圖」、不編號。 */
+    .artwork-layout :global(.work__cover) {
+      display: block;
+      max-width: min(100%, 62rem);
+      margin-inline: auto;
+      margin-block: clamp(2.5rem, 8vh, 6rem) clamp(3rem, 10vh, 7rem);
+    }
+    /* 陳述置中——單一作品的旁白，落在影像正下方的中軸。 */
+    .artwork-statement {
+      margin-inline: auto;
+    }
+    /* 其他視圖：次要區塊，髮絲標頭分隔，刻意更安靜、更小。 */
+    .artwork-plates {
+      margin-top: clamp(3.5rem, 10vh, 7rem);
+    }
+    .artwork-plates__label {
+      display: block;
+      max-width: var(--measure);
+      margin-inline: auto;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid var(--line);
+      color: var(--text-dim);
+    }
+    .artwork-plates .plates {
+      margin-top: clamp(2rem, 6vh, 4rem);
+      gap: clamp(2rem, 6vh, 4rem);
+    }
+    /* 附圖不撐滿——維持次要、留白多於主影像，視覺層級清楚低於 hero。 */
+    .artwork-plates .plates :global(.plate) {
+      max-width: min(100%, 48rem);
+      margin-inline: auto;
+    }
+
+    /* ---- 檔案動線：related + 上下篇（語意 token → 隨房間自動換色）-------- */
+    .post-nav {
+      margin-top: clamp(4rem, 12vh, 8rem);
+      padding-top: clamp(1.6rem, 4vh, 2.4rem);
+      border-top: 1px solid var(--line);
+    }
+    .post-nav--essay {
+      max-width: var(--measure);
+      margin-inline: auto;
+    }
+    .post-nav__label {
+      display: block;
+      margin-bottom: clamp(1.4rem, 3vh, 2rem);
+      color: var(--text-dim);
+    }
+
+    /* related —— 預設＝閱讀（亮房）的編輯式清單：小固定縮圖＋標題，文字優先。 */
+    .post-nav__related {
+      list-style: none;
+      margin: 0 0 clamp(2.4rem, 6vh, 3.6rem);
+      padding: 0;
+    }
+    .post-nav__item a {
+      display: grid;
+      grid-template-columns: 5.5rem 1fr;
+      gap: 1.3rem;
+      align-items: center;
+      padding: 0.9rem 0;
+      border-top: 1px solid var(--line);
+    }
+    .post-nav__related li:last-child a {
+      border-bottom: 1px solid var(--line);
+    }
+    .post-nav__thumb {
+      display: block;
+      aspect-ratio: 3 / 2;
+      overflow: hidden;
+      background: color-mix(in oklab, var(--text) 6%, transparent);
+    }
+    .post-nav__thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+    }
+    .post-nav__rinfo {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-width: 0;
+    }
+    .post-nav__rtitle {
+      font-size: var(--step-0);
+      color: var(--text);
+      transition: color var(--dur) var(--ease);
+    }
+    .post-nav__rkind {
+      font-size: var(--step--2);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+    .post-nav__item a:hover .post-nav__rtitle {
+      color: var(--accent);
+    }
+    .post-nav__item a:hover .post-nav__thumb img {
+      opacity: 0.82;
+      transform: scale(1.03);
+    }
+
+    /* 上下篇 —— 兩半骨架，綠色方向訊號（可前進的活路）。 */
     .post-nav__adjacent {
-      grid-template-columns: 1fr;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .post-nav__step,
+    .post-nav__step--empty {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 1.3rem 1.4rem 0.4rem 0;
+      border-top: 1px solid var(--line);
+      transition: border-color var(--dur) var(--ease);
     }
     .post-nav__step--next {
-      text-align: left;
-      align-items: flex-start;
-      padding: 1.3rem 0 0.4rem 0;
+      text-align: right;
+      align-items: flex-end;
+      padding: 1.3rem 0 0.4rem 1.4rem;
     }
-    .post-nav__step--empty {
-      display: none;
+    .post-nav__dir {
+      font-size: var(--step--2);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+    /* 綠＝可前進的活路（DESIGN §8 互動訊號）：箭頭恆綠、hover 收攏。 */
+    .post-nav__arrow {
+      display: inline-block;
+      color: var(--accent);
+      transition: transform var(--dur) var(--ease);
+    }
+    .post-nav__name {
+      font-size: var(--step-1);
+      line-height: 1.3;
+      color: var(--text-muted);
+      transition: color var(--dur) var(--ease);
+    }
+    .post-nav__step:hover {
+      border-color: var(--accent);
+    }
+    .post-nav__step:hover .post-nav__name {
+      color: var(--text);
+    }
+    .post-nav__step:not(.post-nav__step--next):hover .post-nav__arrow {
+      transform: translateX(-0.25rem);
+    }
+    .post-nav__step--next:hover .post-nav__arrow {
+      transform: translateX(0.25rem);
+    }
+
+    /* 暗房（圖錄）：related 改縮圖網格——展牆語境，視覺優先。 */
+    .post-nav:not(.post-nav--essay) .post-nav__related {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: clamp(1rem, 2.5vw, 1.6rem);
+    }
+    .post-nav:not(.post-nav--essay) .post-nav__item a {
+      display: block;
+      gap: 0;
+      padding: 0;
+      border: 0;
+    }
+    .post-nav:not(.post-nav--essay) .post-nav__related li:last-child a {
+      border: 0;
+    }
+    .post-nav:not(.post-nav--essay) .post-nav__thumb {
+      aspect-ratio: 4 / 3;
+    }
+    .post-nav:not(.post-nav--essay) .post-nav__rinfo {
+      margin-top: 0.7rem;
+    }
+    .post-nav:not(.post-nav--essay) .post-nav__rtitle {
+      font-size: var(--step--1);
+      font-weight: var(--fw-regular);
+    }
+
+    @media (min-width: 720px) {
+      .post-nav:not(.post-nav--essay) .post-nav__related {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+    @media (max-width: 520px) {
+      .post-nav__adjacent {
+        grid-template-columns: 1fr;
+      }
+      .post-nav__step--next {
+        text-align: left;
+        align-items: flex-start;
+        padding: 1.3rem 0 0.4rem 0;
+      }
+      .post-nav__step--empty {
+        display: none;
+      }
     }
   }
 </style>

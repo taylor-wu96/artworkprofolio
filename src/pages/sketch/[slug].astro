@@ -117,93 +117,95 @@ const thumb = (img) => urlFor(img).width(640).height(480).fit('crop').url();
 </Base>
 
 <style>
-  .work__data {
-    grid-column: 1 / -1;
-    margin-top: 0.9rem;
-  }
-  .sketch-engine {
-    font-family: var(--font-mono);
-    letter-spacing: 0.08em;
-    color: var(--accent); /* 引擎＝這台機器「活著」的訊號（合法綠） */
-  }
-  /* 作品舞台：全幅、暗場、沉入式。Sketch 外層 .plate 等同 .sketch（子元件）→ :global。 */
-  :global(.sketch-stage) {
-    width: 100%;
-    margin-block: clamp(2rem, 6vh, 4rem) clamp(2.5rem, 7vh, 5rem);
-  }
+  @layer pages {
+    .work__data {
+      grid-column: 1 / -1;
+      margin-top: 0.9rem;
+    }
+    .sketch-engine {
+      font-family: var(--font-mono);
+      letter-spacing: 0.08em;
+      color: var(--accent); /* 引擎＝這台機器「活著」的訊號（合法綠） */
+    }
+    /* 作品舞台：全幅、暗場、沉入式。Sketch 外層 .plate 等同 .sketch（子元件）→ :global。 */
+    :global(.sketch-stage) {
+      width: 100%;
+      margin-block: clamp(2rem, 6vh, 4rem) clamp(2.5rem, 7vh, 5rem);
+    }
 
-  .work__capture {
-    grid-column: 1 / -1;
-    margin-top: 0.5rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.2rem;
-    font-size: var(--step--2);
-    letter-spacing: 0.04em;
-    color: var(--text-dim);
-  }
-  .work__capture span {
-    position: relative;
-  }
-  .work__capture span + span::before {
-    content: '·';
-    position: absolute;
-    left: -0.7rem;
-    color: var(--text-dim);
-  }
+    .work__capture {
+      grid-column: 1 / -1;
+      margin-top: 0.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      font-size: var(--step--2);
+      letter-spacing: 0.04em;
+      color: var(--text-dim);
+    }
+    .work__capture span {
+      position: relative;
+    }
+    .work__capture span + span::before {
+      content: '·';
+      position: absolute;
+      left: -0.7rem;
+      color: var(--text-dim);
+    }
 
-  .sketch-desc {
-    margin-top: clamp(1rem, 3vh, 2rem);
-  }
+    .sketch-desc {
+      margin-top: clamp(1rem, 3vh, 2rem);
+    }
 
-  /* 檔案動線：暗房縮圖網格（與作品頁 related 視覺一致）。 */
-  .post-nav {
-    margin-top: clamp(4rem, 12vh, 8rem);
-    padding-top: clamp(1.6rem, 4vh, 2.4rem);
-    border-top: 1px solid var(--line);
-  }
-  .post-nav__label {
-    display: block;
-    margin-bottom: clamp(1.4rem, 3vh, 2rem);
-    color: var(--text-dim);
-  }
-  .post-nav__related {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: clamp(1rem, 2.5vw, 1.6rem);
-  }
-  .post-nav__thumb {
-    display: block;
-    aspect-ratio: 4 / 3;
-    overflow: hidden;
-    background: color-mix(in oklab, var(--text) 6%, transparent);
-  }
-  .post-nav__thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
-  }
-  .post-nav__rtitle {
-    display: block;
-    margin-top: 0.7rem;
-    font-size: var(--step--1);
-    color: var(--text);
-    transition: color var(--dur) var(--ease);
-  }
-  .post-nav__item a:hover .post-nav__rtitle {
-    color: var(--accent);
-  }
-  .post-nav__item a:hover .post-nav__thumb img {
-    opacity: 0.82;
-    transform: scale(1.03);
-  }
-  @media (min-width: 720px) {
+    /* 檔案動線：暗房縮圖網格（與作品頁 related 視覺一致）。 */
+    .post-nav {
+      margin-top: clamp(4rem, 12vh, 8rem);
+      padding-top: clamp(1.6rem, 4vh, 2.4rem);
+      border-top: 1px solid var(--line);
+    }
+    .post-nav__label {
+      display: block;
+      margin-bottom: clamp(1.4rem, 3vh, 2rem);
+      color: var(--text-dim);
+    }
     .post-nav__related {
-      grid-template-columns: repeat(4, 1fr);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: clamp(1rem, 2.5vw, 1.6rem);
+    }
+    .post-nav__thumb {
+      display: block;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: color-mix(in oklab, var(--text) 6%, transparent);
+    }
+    .post-nav__thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+    }
+    .post-nav__rtitle {
+      display: block;
+      margin-top: 0.7rem;
+      font-size: var(--step--1);
+      color: var(--text);
+      transition: color var(--dur) var(--ease);
+    }
+    .post-nav__item a:hover .post-nav__rtitle {
+      color: var(--accent);
+    }
+    .post-nav__item a:hover .post-nav__thumb img {
+      opacity: 0.82;
+      transform: scale(1.03);
+    }
+    @media (min-width: 720px) {
+      .post-nav__related {
+        grid-template-columns: repeat(4, 1fr);
+      }
     }
   }
 </style>
