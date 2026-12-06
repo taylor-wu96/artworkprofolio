@@ -25,9 +25,6 @@
   <div class="pjx__stage">
     <figure class="pjx__frame">
       <img class="pjx__img" alt="" />
-      <!-- 機器擷取：每格落定時四角括弧框選（自成一格，不耦合全站準星）。 -->
-      <b class="pjx__c tl" aria-hidden="true"></b><b class="pjx__c tr" aria-hidden="true"></b>
-      <b class="pjx__c bl" aria-hidden="true"></b><b class="pjx__c br" aria-hidden="true"></b>
     </figure>
   </div>
 
@@ -39,7 +36,6 @@
 
   <div class="pjx__chrome">
     <span class="pjx__count" aria-live="polite"></span>
-    <span class="pjx__sig data-strip"></span>
     <!-- 機器讀檔：這一格的真實 EXIF（光圈·快門·ISO·焦段·鏡頭）。無則留空、不顯。 -->
     <span class="pjx__exif" aria-live="polite"></span>
     <span class="pjx__caption"></span>
@@ -144,6 +140,19 @@
 
     const fmt = (n: number) => String(n).padStart(2, '0');
 
+    // 編號跟頁面一致：影像頁的序列在 figure 上標了頁碼（data-pjx-n／data-pjx-total）。
+    // 只要序列裡有頁碼，就只用頁碼——不帶頁碼的封面不編號；整頁都沒有頁碼時（散文插圖）
+    // 才退回放映自己的流水號。
+    function pageNum(node: HTMLImageElement) {
+      const f = node.closest<HTMLElement>('[data-pjx-n]');
+      if (!f) return null;
+      return { n: Number(f.dataset.pjxN), total: Number(f.dataset.pjxTotal) };
+    }
+    function numberOf(i: number): { n: number; total: number } | null {
+      if (items.some((it) => pageNum(it))) return pageNum(items[i]);
+      return { n: i + 1, total: items.length };
+    }
+
     function captionOf(node: HTMLImageElement) {
       const cap = node.closest('figure')?.querySelector('figcaption')?.textContent?.trim();
       return cap || node.getAttribute('alt') || '';
@@ -190,16 +199,9 @@
       setZoom(false);
       develop(node);
 
-      // 機器擷取這一格：四角括弧重新框選（重啟動畫）。
-      const frame = el('.pjx__frame') as HTMLElement | null;
-      if (frame) {
-        frame.classList.remove('is-acquiring');
-        void frame.offsetWidth; // 強制 reflow 以重啟動畫
-        frame.classList.add('is-acquiring');
-      }
-
       const count = el('.pjx__count');
-      if (count) count.textContent = items.length > 1 ? `${fmt(current + 1)} / ${fmt(items.length)}` : '';
+      const no = numberOf(current);
+      if (count) count.textContent = items.length > 1 && no ? `${fmt(no.n)} / ${fmt(no.total)}` : '';
 
       const cap = el('.pjx__caption');
       if (cap) cap.textContent = captionOf(node);
@@ -207,17 +209,6 @@
       // 機器讀檔：這一格影像的真實 EXIF（Plate 已算好放在 data-exif）。無則留空。
       const ex = el('.pjx__exif');
       if (ex) ex.textContent = node.dataset.exif || '';
-
-      // 簽名標籤：複製當頁的機器簽名資料條（保留綠色 code）。閱讀頁無則留空。
-      const sig = el('.pjx__sig') as HTMLElement | null;
-      const pageSig = el('.work__data, .data-strip:not(.pjx__sig)') as HTMLElement | null;
-      if (sig) sig.innerHTML = pageSig ? pageSig.innerHTML : '';
-
-      // 機器擷取了這一格：派發鎖定事件（音景模組響快門 blip）。
-      // 亮房（閱讀）放映不發聲、不框選——閱讀不被監視（DESIGN §13/§15 point 4）。
-      if (!b.classList.contains('pjx--light')) {
-        document.dispatchEvent(new CustomEvent('reticle:lock'));
-      }
     }
 
     function go(delta: number) {
@@ -238,7 +229,8 @@
         cell.type = 'button';
         cell.className = 'pjx__cell' + (i === current ? ' is-current' : '');
         cell.dataset.index = String(i);
-        cell.setAttribute('aria-label', `第 ${i + 1} 張，共 ${items.length} 張`);
+        const no = numberOf(i);
+        cell.setAttribute('aria-label', no ? `第 ${no.n} 張，共 ${no.total} 張` : node.getAttribute('alt') || '');
         if (i === current) cell.setAttribute('aria-current', 'true');
         const im = document.createElement('img');
         im.src = node.currentSrc || node.src;
@@ -249,10 +241,13 @@
         const w = node.getAttribute('width') || node.naturalWidth;
         const h = node.getAttribute('height') || node.naturalHeight;
         if (w && h) { im.setAttribute('width', String(w)); im.setAttribute('height', String(h)); }
-        const num = document.createElement('span');
-        num.className = 'pjx__cellnum';
-        num.textContent = fmt(i + 1);
-        cell.append(im, num);
+        cell.append(im);
+        if (no) {
+          const num = document.createElement('span');
+          num.className = 'pjx__cellnum';
+          num.textContent = fmt(no.n);
+          cell.append(num);
+        }
         grid.appendChild(cell);
       });
     }
@@ -332,9 +327,8 @@
       lastFocus = (document.activeElement as HTMLElement) ?? node;
       resetDrag();
       b.classList.remove('is-bare');
-      // 房間一致：亮房（閱讀）影像進「安靜亮場」放映，不喚暗房監視儀器
-      // （無綠括弧／無機器簽名／無快門）。暗房影像走完整放映。見 DESIGN §15 point 4。
-      b.classList.toggle('pjx--light', document.documentElement.getAttribute('data-room') !== 'dark');
+      // v8：全站同一種放映——淺色、背景帶一點模糊（創作者 2026-12-06）。
+      b.classList.add('pjx--light');
       // 序列：明確傳入（整組放映，作者排序）＞ 整頁 zoomable 影像（DOM 順序）。
       items = seq && seq.length ? seq : Array.from(document.querySelectorAll<HTMLImageElement>('img.zoomable'));
       current = Math.max(0, items.indexOf(node));

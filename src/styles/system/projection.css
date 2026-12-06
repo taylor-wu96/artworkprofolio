@@ -1,0 +1,97 @@
+/* =========================================================================
+   放映（Projection／燈箱）——v8：淺色、背景帶一點高斯模糊（創作者 2026-12-06）。
+
+   1. 全站同一種放映：白色半透明底＋背景模糊。頁面還隱約在後面，作品浮在前面，
+      不再從白牆突然跳進黑盒子。
+   2. 文字永遠不壓在作品上：放映改成三列格線——上方控制帶／中間作品／下方展籤，
+      左右兩欄留給翻頁箭頭。作品只在中間那一格裡縮放，任何螢幕尺寸都不重疊；
+      展籤換行變高時，作品跟著讓位，不會被蓋住。
+   覆寫 legacy media 層的 .pjx 版面（components 層在 legacy 之上）。
+   ========================================================================= */
+@layer components {
+  .pjx {
+    /* 上方控制帶：安全區＋與「關閉」同一條 top 偏移＋44px 命中區。 */
+    --pjx-top: calc(env(safe-area-inset-top, 0px) + clamp(0.6rem, 3vh, 1.4rem) + 44px);
+    /* 左右欄：放得下翻頁箭頭，作品不會滑到箭頭底下。 */
+    --pjx-side: clamp(3.5rem, 7vw, 6rem);
+    --pjx-gap: clamp(0.5rem, 2vh, 1.25rem);
+
+    display: grid;
+    grid-template-rows: var(--pjx-top) minmax(0, 1fr) auto;
+    grid-template-columns: var(--pjx-side) minmax(0, 1fr) var(--pjx-side);
+  }
+
+  /* 淺色＋一點模糊：白色八成，後面的頁面化成柔和的色塊。 */
+  .pjx.pjx--light {
+    background: color-mix(in srgb, var(--paper) 82%, transparent);
+    -webkit-backdrop-filter: blur(22px);
+    backdrop-filter: blur(22px);
+  }
+  /* 不支援 backdrop-filter 的瀏覽器：直接用不透明的白，文字仍清楚。 */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .pjx.pjx--light {
+      background: var(--paper);
+    }
+  }
+
+  /* ---- 作品：只住在中間那一格 ---------------------------------------- */
+  .pjx__stage {
+    position: relative;
+    inset: auto;
+    grid-row: 2;
+    grid-column: 2;
+    display: grid;
+    /* 單一格、尺寸＝舞台內框：img 的 max-width/height:100% 才有明確的參照。 */
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    min-width: 0;
+    min-height: 0;
+    padding: var(--pjx-gap) 0;
+    overflow: hidden;
+  }
+  /* figure 退場，讓 img 直接成為格子裡的項目，百分比上限才算得出來。 */
+  .pjx__frame {
+    display: contents;
+  }
+  .pjx__img {
+    max-width: 100%;
+    max-height: 100%;
+  }
+
+  /* ---- 翻頁箭頭：左右兩欄，與作品並排，不疊在作品上 ------------------ */
+  .pjx__nav {
+    position: static;
+    grid-row: 2;
+    width: auto;
+  }
+  .pjx__prev {
+    grid-column: 1;
+  }
+  .pjx__next {
+    grid-column: 3;
+  }
+
+  /* ---- 下方展籤：在作品之下的一列，換行就長高、把作品往上讓 ---------- */
+  .pjx__chrome {
+    position: static;
+    grid-row: 3;
+    grid-column: 1 / -1;
+    background: none;
+  }
+
+  /* 總覽（印樣台）佔滿整個放映層；此時舞台收起
+     （本層的 display:grid 會蓋過 legacy 的隱藏規則，所以在這裡重申）。 */
+  .pjx__grid {
+    grid-area: 1 / 1 / -1 / -1;
+  }
+  .pjx.is-grid .pjx__stage {
+    display: none;
+  }
+
+  /* 觸控：沒有左右箭頭（改用滑動），兩側只留呼吸。 */
+  @media (pointer: coarse) {
+    .pjx {
+      --pjx-side: clamp(0.75rem, 4vw, 2rem);
+    }
+  }
+}

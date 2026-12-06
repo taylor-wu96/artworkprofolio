@@ -5,7 +5,6 @@ import Plate from '../components/Plate.astro';
 import RoomNav from '../components/RoomNav.astro';
 import { safeFetch } from '../lib/sanity.js';
 import { WORKS_FEED } from '../lib/queries.js';
-import { archiveSignature } from '../lib/signature.js';
 import { ogImageUrl } from '../lib/og.js';
 
 // 作品流：攝影 post（artwork）＋ 互動 sketch 合流（階段 J）。
@@ -19,17 +18,6 @@ const fmtDate = (d) =>
 let lastYear = null;
 const total = works.length;
 
-// T4 衰敗刻齡（實驗・ROADMAP-v3）：把「時間」從 year-marker 的資訊，升為可被感覺的
-// 物質狀態——越舊的作品，索引條目的 chrome（編號/資料條）越沉一點點。
-// 只算出 0(最新)→1(最舊) 的年歲，交給 CSS 極克制地施作（絕不碰影像，見 DESIGN §5）。
-const years = works.map((w) => year(w.publishedAt)).filter(Boolean);
-const newestYr = years.length ? Math.max(...years) : null;
-const oldestYr = years.length ? Math.min(...years) : null;
-const ageOf = (d) => {
-  const y = year(d);
-  if (!y || newestYr === null || newestYr === oldestYr) return 0;
-  return (newestYr - y) / (newestYr - oldestYr);
-};
 // 「最新」標記跟著真正最新的日期走（列表已先依精選置頂，i===0 未必最新）。
 const newestSlug = [...works].sort(
   (a, b) => new Date(b.publishedAt ?? 0) - new Date(a.publishedAt ?? 0),
@@ -43,19 +31,21 @@ const newestSlug = [...works].sort(
   imageAlt="潮濕的質地 攝影檔案"
 >
   <section class="hero">
-    <Sketch sketchId="light-field" variant="hero" alt="互動光場——沉降的光點雲" />
-    <span class="hero__index">攝影檔案 / Archive</span>
+    {/* 《金魚塘 III》深水：II 的魚與游法，沉進 v1 的水——朦朧、潮濕、安靜。
+        捲動時沉回暗房的黑（dissolve）；底部 30% 是文字帶，魚不游進去。
+        I（goldfish-pond）、II（goldfish-pond-ii）退為館藏，並陳於 /lab/goldfish（v8 移除 R3F light-field）。 */}
+    <Sketch sketchId="goldfish-pond-iii" variant="hero" params={{ dissolve: true, textBand: 0.3 }} />
     <div class="hero__caption">
       <h1 class="hero__title">潮濕的質地</h1>
       <p class="hero__sub">
-      潮濕是某種生命當中黏稠時候才會產生的介面。但每個人對與潮濕的感受都不盡然相同。看似擁有標準實則沒有標準
+        潮濕是某種生命當中黏稠時候才會產生的介面。但每個人對於潮濕的感受都不盡然相同。看似擁有標準實則沒有標準
       </p>
     </div>
 
     {/* C2 第一次接觸：陌生人落在暗 hero 的入口邀請——一道呼吸於母拍的光，
         指向門檻之下的檔案。也是鍵盤可用的「跳過 hero」捷徑。捲動即淡出。 */}
     <a class="hero__enter" href="#works" aria-label="往下進入作品檔案">
-      <span class="hero__enter-label">穿過光 / Enter</span>
+      <span class="hero__enter-label">碰觸 / Touch</span>
       <span class="hero__enter-line" aria-hidden="true"></span>
     </a>
   </section>
@@ -75,7 +65,6 @@ const newestSlug = [...works].sort(
           const showYear = y !== lastYear;
           lastYear = y;
           const num = String(total - i).padStart(2, '0');
-          const sig = archiveSignature(p.slug, p.capture, p.cover?.asset?.metadata);
           const isSketch = p._type === 'sketch';
           const href = isSketch ? `/sketch/${p.slug}` : `/post/${p.slug}`;
           return (
@@ -85,8 +74,8 @@ const newestSlug = [...works].sort(
                   <p class="year-marker">{y}</p>
                 </li>
               )}
-              <li class="entry grid-12" style={`--age:${ageOf(p.publishedAt).toFixed(3)}`}>
-                <div class="entry__meta" data-reveal>
+              <li class="entry grid-12">
+                <div class="entry__meta">
                   <span class="entry__num">作品 {num} / {String(total).padStart(2, '0')}</span>
                   {isSketch && <span class="entry__num entry__live">互動 / LIVE</span>}
                   {p.status === 'wip' && <span class="entry__wip">進行中 / WIP</span>}
@@ -97,16 +86,6 @@ const newestSlug = [...works].sort(
                     </span>
                   )}
                   <span class="entry__num">{fmtDate(p.publishedAt)}</span>
-                  {/* S1 誠實化：資料條只在機器真的讀過這件（有真座標/年份）時亮起；
-                      否則沉默——參差的留白正是目的。互動作品的引擎是真訊號，故另計。 */}
-                  {(sig.real || (isSketch && p.engine)) && (
-                    <span class="data-strip">
-                      {sig.coord && <span>{sig.coord}</span>}
-                      {sig.real && <span class="data-strip__sig">{sig.code}</span>}
-                      {sig.real && <span>CH.{sig.channel}</span>}
-                      {isSketch && p.engine && <span>▸{String(p.engine).toUpperCase()}</span>}
-                    </span>
-                  )}
                 </div>
                 <a class="entry__plate" href={href} data-reveal>
                   {/* alt 留空：同連結內的 h3 題名已是可及名稱，重複 alt 會被讀屏唸兩次 */}

@@ -35,43 +35,6 @@
     }
   }
 
-  /* ---- 慢速、克制的入場揭示 ------------------------------------------ */
-  [data-reveal] {
-    opacity: 0;
-    transform: translateY(14px);
-    transition: opacity var(--dur-slow) var(--ease-out),
-      transform var(--dur-slow) var(--ease-out);
-    will-change: opacity, transform;
-  }
-
-  [data-reveal].is-visible {
-    opacity: 1;
-    transform: none;
-  }
-
-  /* ---- B1 揭示編排（ROADMAP-v7）：把「入場」從開關變成一句編排 ------------------
-     首頁檔案不再整塊一起淡入——「影像＋題名」先落定，「資料」一拍（140ms）後跟上，
-     讓眼睛先遇到影像、再讀到它的名字與檔案號（DESIGN §5 影像先於資料）。純 CSS，
-     吃既有 --dur-slow/--ease-out，不新增動態方言（DoD 8）。放在 media 層＝與
-     [data-reveal] 的 transition 同層，只加 transition-delay、不重設 transition 本身。
-     reduced-motion 下 [data-reveal] 已被強制 opacity:1（檔尾全域規則），延遲自動失效。 */
-  .entry__meta[data-reveal] {
-    transition-delay: 140ms;
-  }
-
-  /* ---- D1 兩房溫差到體感層（ROADMAP-v5）------------------------------------
-     把暗/亮的差異從「資訊層（換底色）」帶到「體感層（換體溫）」：同一套入場機制，
-     不同的落定深度。暗房＝沉入、屏息（更深的落定，像影像浮上暗牆）；亮房＝鬆開、
-     閱讀靜默（更淺、更輕的安定）。時長仍走既有 --dur-slow token，不新增動態方言
-     （DoD 第八問）；只調空間起點。reduced-motion 下方統一凍結（見檔尾全域規則）。 */
-  html[data-room='dark'] [data-reveal] {
-    transform: translateY(26px);
-  }
-
-  html[data-room='light'] [data-reveal] {
-    transform: translateY(8px);
-  }
-
   /* ---- 放映模式（Projection）：滿版暗場・序列翻閱・顯影 --------------- */
   .pjx {
     /* L13 chrome 帶尺寸（v10）：頂＝序列/總覽＋關閉鈕帶、底＝資料 chrome 帶。
@@ -99,14 +62,6 @@
   /* 亮房（閱讀）放映＝安靜亮場：不喚機器（無綠括弧／無簽名／無快門，見 §15 point 4）。 */
   .pjx.pjx--light {
     background: color-mix(in oklab, var(--paper) 97%, white);
-  }
-
-  .pjx--light .pjx__c {
-    display: none;
-  }
-
-  .pjx--light .pjx__sig {
-    display: none;
   }
 
   .pjx--light .pjx__close,
@@ -158,74 +113,6 @@
     justify-content: center;
     max-width: 100%;
     max-height: 100%;
-  }
-
-  /* 機器擷取：四角綠括弧，每格落定時 snap-in（凝視/監視母題，呼應全站準星）。 */
-  .pjx__c {
-    position: absolute;
-    width: 18px;
-    height: 18px;
-    border: 1.5px solid var(--accent);
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .pjx__c.tl {
-    top: -9px;
-    left: -9px;
-    border-right: 0;
-    border-bottom: 0;
-  }
-
-  .pjx__c.tr {
-    top: -9px;
-    right: -9px;
-    border-left: 0;
-    border-bottom: 0;
-  }
-
-  .pjx__c.bl {
-    bottom: -9px;
-    left: -9px;
-    border-right: 0;
-    border-top: 0;
-  }
-
-  .pjx__c.br {
-    bottom: -9px;
-    right: -9px;
-    border-left: 0;
-    border-top: 0;
-  }
-
-  .pjx__frame.is-acquiring .pjx__c {
-    animation: pjx-acquire var(--dur) var(--ease-out);
-  }
-
-  @keyframes pjx-acquire {
-    0% {
-      opacity: 0;
-      transform: scale(1.6);
-    }
-
-    35% {
-      opacity: 1;
-    }
-
-    100% {
-      opacity: 0;
-      transform: scale(1);
-    }
-  }
-
-  .pjx.is-zoomed .pjx__c {
-    display: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .pjx__frame.is-acquiring .pjx__c {
-      animation: none;
-    }
   }
 
   .pjx__img {
@@ -371,10 +258,6 @@
   }
 
   .pjx__count:empty {
-    display: none;
-  }
-
-  .pjx__sig:empty {
     display: none;
   }
 
@@ -755,8 +638,4 @@
     transition-duration: 0.01ms !important;
   }
 
-  [data-reveal] {
-    opacity: 1;
-    transform: none;
-  }
 }

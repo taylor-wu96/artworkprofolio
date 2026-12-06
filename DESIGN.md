@@ -329,7 +329,7 @@
 
 ## 十一、觀看的文法（Grammar of Seeing・v8 立法）
 
-> 出處：[ROADMAP-v8.md](ROADMAP-v8.md) §〇–§二（v7-C1 版面被 revert 的屍檢＋七＋五個參照站的可量測共性）。
+> 出處：[ROADMAP-v8-grammar.md](ROADMAP-v8-grammar.md) §〇–§二（v7-C1 版面被 revert 的屍檢＋七＋五個參照站的可量測共性）。
 > **核心主張：美＝可量測的關係。** 實作者不需判斷「好不好看」，只需判斷「合不合法」。
 > 任何版面決定必須引用一條法律編號；引用不出來＝不許做。
 

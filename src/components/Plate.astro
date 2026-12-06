@@ -15,7 +15,7 @@ const {
   class: className = '', // 套用在外層 .plate（承載尺寸/欄位定位）
   zoomable = false, // 點擊放大（lightbox 會讀 data-full）
   full = 2400, // 放大檢視寬
-  reveal = false, // 是否掛 data-reveal（入場揭示）
+  reveal = false, // v8：入場揭示已移除（內容直接在場）；保留參數以免呼叫端報錯
   projectable = false, // 供「整組放映」收集：發 data-full 但不單獨點擊放大（無 zoomable class）
   transitionName = undefined, // G4：跨頁共享元素名。索引縮圖↔內頁封面同名 → 換頁時「顯影即移動」般 morph。
 } = Astro.props;
@@ -55,7 +55,7 @@ if (ok) {
 ---
 
 {ok && (
-  <span class:list={['plate', className]} style={style} data-reveal={reveal ? '' : undefined} data-vt={transitionName ? '' : undefined} transition:name={transitionName}>
+  <span class:list={['plate', className]} style={style} data-vt={transitionName ? '' : undefined} transition:name={transitionName}>
     <img
       class={imgClass}
       src={src}

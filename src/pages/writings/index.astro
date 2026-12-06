@@ -28,7 +28,7 @@ const fmtDate = (d) =>
         {essays.map((p, i) => {
           const num = String(total - i).padStart(2, '0');
           return (
-            <li class="essay-entry grid-12" data-reveal>
+            <li class="essay-entry grid-12">
               <div class="essay-entry__meta">
                 <span class="essay-entry__num">篇章 {num}</span>
                 <span class="essay-entry__num">{fmtDate(p.publishedAt)}</span>
@@ -56,78 +56,83 @@ const fmtDate = (d) =>
 </Base>
 
 <style>
-  /* 散文專屬排版列表 */
-  .essay-list {
-    list-style: none;
-    padding: 0;
-    /* 一縫一主（L12・v10）：標頭→內容縫由此單獨擁有。 */
-    margin: var(--rhythm-c) 0 0;
-  }
-  .essay-entry:first-child {
-    padding-top: 0;
-  }
-  .essay-entry {
-    padding-block: var(--rhythm-b);
-    border-bottom: 1px solid var(--ink-15);
-  }
-  .essay-entry__meta {
-    grid-column: 1 / -1;
-    display: flex;
-    gap: 1.2rem;
-    align-items: baseline;
-    margin-bottom: var(--rhythm-i);
-  }
-  .essay-entry__num {
-    font-variant-numeric: tabular-nums;
-    font-size: var(--step--2);
-    letter-spacing: var(--track-label);
-    color: var(--ink-45);
-    text-transform: uppercase;
-  }
-  .essay-entry__themes {
-    display: flex;
-    gap: 0.8rem;
-    font-size: var(--step--2);
-    color: var(--ink-45);
-    text-transform: uppercase;
-  }
-  .essay-entry__content {
-    grid-column: 1 / -1;
-    display: flex;
-    flex-direction: column;
-    gap: 0.8rem;
-  }
-  .essay-entry__title {
-    font-size: var(--title-work);
-    font-weight: var(--fw-semibold); /* 亮房閱讀：報導式半粗 */
-    letter-spacing: var(--title-tracking);
-    transition: color var(--dur) var(--ease);
-  }
-  .essay-entry__link {
-    font-size: var(--step--1);
-    letter-spacing: var(--track-ui);
-    color: var(--ink-45);
-    transition: color var(--dur) var(--ease);
-  }
-  .essay-entry__content:hover .essay-entry__title {
-    color: var(--ink-45);
-  }
-  .essay-entry__content:hover .essay-entry__link {
-    color: var(--ink);
-  }
-
-  @media (min-width: 720px) {
+  @layer pages {
+    /* 散文專屬排版列表 */
+    .essay-list {
+      list-style: none;
+      padding: 0;
+      /* 一縫一主（L12・v10）：標頭→內容縫由此單獨擁有。 */
+      margin: var(--rhythm-c) 0 0;
+    }
+    .essay-entry:first-child {
+      padding-top: 0;
+    }
+    .essay-entry {
+      padding-block: var(--rhythm-b);
+      border-bottom: 1px solid var(--ink-15);
+    }
     .essay-entry__meta {
-      grid-column: 1 / 4;
-      flex-direction: column;
-      gap: 0.6rem;
-      margin-bottom: 0;
-      position: sticky;
-      top: 5rem;
-      align-self: start;
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 1.2rem;
+      align-items: baseline;
+      margin-bottom: var(--rhythm-i);
+    }
+    .essay-entry__num {
+      font-variant-numeric: tabular-nums;
+      font-size: var(--step--2);
+      letter-spacing: var(--track-label);
+      color: var(--ink-45);
+      text-transform: uppercase;
+    }
+    .essay-entry__themes {
+      display: flex;
+      gap: 0.8rem;
+      font-size: var(--step--2);
+      color: var(--ink-45);
+      text-transform: uppercase;
     }
     .essay-entry__content {
-      grid-column: 4 / 11;
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+    .essay-entry__title {
+      font-size: var(--title-work);
+      font-weight: var(--fw-semibold); /* 亮房閱讀：報導式半粗 */
+      letter-spacing: var(--title-tracking);
+      /* v8：hover 只讓標題出現底線，瞬時（框不演戲）。 */
+      text-decoration: underline;
+      text-decoration-color: transparent;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+    }
+    .essay-entry__link {
+      font-size: var(--step--1);
+      letter-spacing: var(--track-ui);
+      color: var(--ink-45);
+        }
+    .essay-entry__content:hover .essay-entry__title {
+      text-decoration-color: currentColor;
+    }
+    .essay-entry__content:hover .essay-entry__link {
+      color: var(--ink);
+    }
+
+    @media (min-width: 720px) {
+      .essay-entry__meta {
+        grid-column: 1 / 4;
+        flex-direction: column;
+        gap: 0.6rem;
+        margin-bottom: 0;
+        position: sticky;
+        top: 5rem;
+        align-self: start;
+      }
+      .essay-entry__content {
+        grid-column: 4 / 11;
+      }
     }
   }
 </style>

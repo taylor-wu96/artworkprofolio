@@ -27,6 +27,7 @@ export default defineConfig({
       dataset: PUBLIC_SANITY_DATASET,
       useCdn: false, // 靜態建置走 API 直連，拿最新內容
     }),
-    sitemap(),
+    // /lab/ 是給創作者比較用的內部頁，不進 sitemap。
+    sitemap({ filter: (page) => !page.includes('/lab/') }),
   ],
 });

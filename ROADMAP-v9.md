@@ -1,7 +1,7 @@
 # ROADMAP v9 —《一種黑，三把尺》One Black, Three Rulers
 
 > 2026-07-03 · PM/設計策略 · 受眾：**沒有審美直覺也能照做的實作 agent**＋創作者本人。
-> 前作：[ROADMAP-v8.md](ROADMAP-v8.md)（P0–P4 全數完結：觀看文法九法、兩階層影像集、
+> 前作：[ROADMAP-v8-grammar.md](ROADMAP-v8-grammar.md)（P0–P4 全數完結：觀看文法九法、兩階層影像集、
 > 節奏/字級 token 遷移 ↓96%、B4 放映抬升、grammar.spec）。母文件：[DESIGN.md](DESIGN.md) §十一。
 > 本輪訴求（創作者 2026-07-03）：全站間距、元素互動、行距、字重、兩房主色調——
 > **微觀校準**。v8 管的是「塊與塊的關係」；v9 管「字與字、色與色、毫秒與毫秒」。

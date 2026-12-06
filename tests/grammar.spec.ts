@@ -8,81 +8,58 @@ import { settle } from './_helpers';
  * 斷言容差 1–2px＝次像素/捨入；比例禁區 (1.0,1.6) 見 L2。
  */
 
-test('影像集索引：兩階層文法（L1/L2/L3/L9）', async ({ page }) => {
+test('影像集索引：影像的牆（v8 U3・L7/L9）', async ({ page }) => {
+  // v8 取代 v9 的「兩階層」：作品原比例、不裁切，同列下緣是同一條掛線（subgrid）。
   await page.goto('/gallery');
   await settle(page);
 
   const g = await page.evaluate(() => {
-    const flow = document.querySelector('.gallery-flow');
-    if (!flow) return null;
-    const fr = flow.getBoundingClientRect();
-    const hero = document.querySelector('.gallery-row--hero .plate');
-    const hr = hero ? hero.getBoundingClientRect() : null;
-    const heroImg = hero?.querySelector('img');
-    const cells = [...document.querySelectorAll('.gallery-grid .gallery-cell__frame')].map(
-      (f) => {
-        const r = f.getBoundingClientRect();
-        return { w: r.width, h: r.height, left: r.left, top: r.top };
-      }
-    );
-    return {
-      vw: window.innerWidth,
-      flowLeft: fr.left,
-      flowRight: fr.right,
-      hero: hr ? { w: hr.width, h: hr.height, left: hr.left, right: hr.right } : null,
-      heroNaturalAR:
-        heroImg && heroImg.naturalWidth ? heroImg.naturalWidth / heroImg.naturalHeight : null,
-      cells,
-    };
+    const sheet = document.querySelector('.contact-sheet');
+    if (!sheet) return null;
+    const sr = sheet.getBoundingClientRect();
+    const cells = [...document.querySelectorAll('.cs-cell')].map((c) => {
+      const f = c.querySelector('.cs-frame')!.getBoundingClientRect();
+      const im = c.querySelector('img');
+      const ir = im ? im.getBoundingClientRect() : null;
+      return {
+        left: f.left,
+        top: f.top,
+        bottom: f.bottom,
+        ar: ir && ir.height ? ir.width / ir.height : null,
+        natural: im && im.naturalWidth ? im.naturalWidth / im.naturalHeight : null,
+      };
+    });
+    return { vw: window.innerWidth, sheetLeft: sr.left, cells };
   });
 
-  expect(g, 'gallery-flow 應存在').not.toBeNull();
-  if (!g || !g.hero || g.cells.length === 0) return; // 資料集空＝優雅休眠，不擋
+  expect(g, 'contact-sheet 應存在').not.toBeNull();
+  if (!g || g.cells.length === 0) return; // 資料集空＝優雅休眠，不擋
 
-  if (g.vw >= 720) {
-    // L3′：敬畏置中（左右留白相等）。
-    const centerDiff = Math.abs(g.hero.left - g.flowLeft - (g.flowRight - g.hero.right));
-    expect(centerDiff, 'L3：hero 左右留白差').toBeLessThanOrEqual(2);
-
-    // L2 推論：全頁恰兩種影像渲染尺寸（敬畏一檔＋流一檔）。
-    const sizes = new Set([
-      `${Math.round(g.hero.w)}x${Math.round(g.hero.h)}`,
-      ...g.cells.map((c) => `${Math.round(c.w)}x${Math.round(c.h)}`),
-    ]);
-    expect(sizes.size, 'L2：影像渲染尺寸恰兩種').toBe(2);
-
-    // L1：流格均一（同寬同高，誤差 ≤1px）。
-    for (const c of g.cells) {
-      expect(Math.abs(c.w - g.cells[0].w), 'L1：格寬一致').toBeLessThanOrEqual(1);
-      expect(Math.abs(c.h - g.cells[0].h), 'L1：格高一致').toBeLessThanOrEqual(1);
+  // L7：作品不裁切（渲染比例＝原始比例）。
+  for (const c of g.cells) {
+    if (c.ar && c.natural) {
+      expect(Math.abs(c.ar - c.natural), 'L7：作品不裁切').toBeLessThanOrEqual(0.02);
     }
+  }
 
-    // L2：敬畏 vs 流的對比 ≥1.6（禁區 (1.0,1.6) 不得出現）。
-    expect(g.hero.h / g.cells[0].h, 'L2：hero/格 高度對比').toBeGreaterThanOrEqual(1.6);
+  // L9：第一件作品貼牆左緣。
+  expect(Math.abs(g.cells[0].left - g.sheetLeft), 'L9：首件左錨').toBeLessThanOrEqual(2);
 
-    // L9/L3：流由左至右——第一格貼流左緣；同列格頂對齊。
-    expect(Math.abs(g.cells[0].left - g.flowLeft), 'L9：首格左錨').toBeLessThanOrEqual(2);
-    if (g.cells.length >= 2) {
-      expect(Math.abs(g.cells[0].top - g.cells[1].top), 'L1：同列頂線').toBeLessThanOrEqual(1);
-    }
-
-    // L7：敬畏不裁切（渲染比例＝原始比例）。
-    if (g.heroNaturalAR) {
-      expect(
-        Math.abs(g.hero.w / g.hero.h - g.heroNaturalAR),
-        'L7：hero 不裁切'
-      ).toBeLessThanOrEqual(0.02);
-    }
-  } else {
-    // mobile：單欄滿寬（L9 一種節奏到底）——每格與 hero 同貼流左緣。
-    expect(Math.abs(g.hero.left - g.flowLeft), 'mobile：hero 滿寬左錨').toBeLessThanOrEqual(2);
-    for (const c of g.cells) {
-      expect(Math.abs(c.left - g.flowLeft), 'mobile：格滿寬左錨').toBeLessThanOrEqual(2);
+  // 掛線：同一列（左緣遞增、直到換列）的作品下緣同一條線。
+  const rows: (typeof g.cells)[] = [];
+  for (const c of g.cells) {
+    const row = rows[rows.length - 1];
+    if (row && c.left > row[row.length - 1].left) row.push(c);
+    else rows.push([c]);
+  }
+  for (const row of rows) {
+    for (const c of row) {
+      expect(Math.abs(c.bottom - row[0].bottom), '掛線：同列下緣對齊').toBeLessThanOrEqual(1);
     }
   }
 });
 
-test('一種黑＋三把尺（L10/L11）', async ({ page }) => {
+test('一種黑＋白盒子＋三把尺（L10/L11）', async ({ page }) => {
   await page.goto('/gallery');
   await settle(page);
   const d = await page.evaluate(() => {
@@ -95,14 +72,17 @@ test('一種黑＋三把尺（L10/L11）', async ({ page }) => {
     });
     return {
       htmlBg: getComputedStyle(document.documentElement).backgroundColor,
+      paper: cs.getPropertyValue('--paper').trim(),
       galleryToken: cs.getPropertyValue('--gallery').trim(),
       inkToken: cs.getPropertyValue('--ink').trim(),
       negTracking: negTracking.slice(0, 5),
     };
   });
-  // L10 一種黑：暗房表面＝唯一的黑 token；墨＝實色（無 alpha 位）。
+  // L10 一種黑：黑原色仍只有一個 token（首頁 hero、作品裡用）；墨＝實色（無 alpha 位）。
   expect(d.galleryToken, 'L10：黑原色').toBe('#0c0c0b');
-  expect(d.htmlBg, 'L10：暗房表面渲染').toBe('rgb(12, 12, 11)');
+  // v8 白盒子：影像集不再是暗房，全館同一面白牆（--paper）。
+  expect(d.paper, 'v8：牆＝白').toBe('#fff');
+  expect(d.htmlBg, 'v8：影像集也是白牆').toBe('rgb(255, 255, 255)');
   expect(d.inkToken.length, 'L10：墨為 6 位實色（禁 alpha 原色）').toBeLessThanOrEqual(7);
   // L11 三把尺：CJK 禁負字距。
   expect(d.negTracking, 'L11：無負字距').toEqual([]);
@@ -112,7 +92,7 @@ test('一縫一主：標頭→內容全站同值（L12）', async ({ page }) => 
   // 四個頁型的 section-head 底緣 → 內容塊頂緣，距離必須全站同值（--rhythm-c）。
   const PAGES = [
     { path: '/', content: '.archive' },
-    { path: '/gallery', content: '.gallery-flow' },
+    { path: '/gallery', content: '.contact-sheet' },
     { path: '/writings', content: '.essay-list, .empty' },
     { path: '/about', content: '.about-grid, .empty' },
   ];
@@ -138,7 +118,7 @@ test('一縫一主：標頭→內容全站同值（L12）', async ({ page }) => 
   await page.goto('/gallery');
   await settle(page);
   const subSeam = await page.evaluate(() => {
-    const flow = document.querySelector('.gallery-flow');
+    const flow = document.querySelector('.contact-sheet');
     const sub = document.querySelector('.subscribe');
     if (!flow || !sub) return null;
     return sub.getBoundingClientRect().top - flow.getBoundingClientRect().bottom;

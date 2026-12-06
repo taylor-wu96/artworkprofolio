@@ -11,17 +11,6 @@ const total = galleries.length;
 
 const fmtDate = (d) =>
   d ? new Date(d).toLocaleDateString('zh-TW', { year: 'numeric', month: 'long' }) : '';
-
-// ---- 兩階層・兩種尺寸（P1″・ROADMAP-v8・DESIGN §十一）--------------------------
-// 創作者拍板（2026-07-02）：全頁只有兩種影像渲染尺寸（L2 推論）——
-// ① 敬畏 Hero＝featured 首件：置中、自然比例、頁面最大的一件；
-// ② 流 Flow＝其餘：均一 3:2 格（同寬同高），由左至右、由上而下（L9 閱讀流）。
-// 等高不等寬會讓方圖顯得小＝第三種量體，故流走均一格（cover 裁切＝L7 索引例外）。
-// 圖說降噪（A4/L5）：只留題名（ui 檔）＋日期（micro 檔）。
-const arOf = (p) => p.cover?.asset?.metadata?.dimensions?.aspectRatio ?? 1.5;
-const heroIdx = Math.max(0, galleries.findIndex((g) => g.featured));
-const hero = total > 0 ? galleries[heroIdx] : null;
-const rest = galleries.filter((_, i) => i !== heroIdx);
 ---
 
 <Base
@@ -40,64 +29,136 @@ const rest = galleries.filter((_, i) => i !== heroIdx);
     </header>
 
     {total > 0 ? (
-      <div class="gallery-flow">
-        {hero && (
-          <div class="gallery-row gallery-row--hero">
-            <article class="gallery-cell" style={`--ar:${arOf(hero).toFixed(4)}`} data-reveal>
-              <a class="gallery-cell__frame" href={`/post/${hero.slug}`}>
-                {hero.cover ? (
+      /* 影像集展演＝一面掛著多件作品的牆（v8）：每張封面保留原比例、不裁切，
+         同一列的作品下緣對齊成一條掛線，展籤（標題・日期）在其下。
+         與首頁「作品」單欄敬畏式分流——影像是複數的一面牆，作品是單一的一張。 */
+      <ol class="contact-sheet">
+        {galleries.map((p, i) => {
+          // 原比例（寬/高）交給框：框依此限寬，使直幅與橫幅同列時不超過掛線高度。
+          const ar = p.cover?.asset?.metadata?.dimensions?.aspectRatio ?? 1.5;
+          return (
+            <li class="cs-cell">
+              <a class="cs-frame" href={`/post/${p.slug}`} style={`--ar:${ar}`}>
+                {p.cover ? (
                   <Plate
-                    image={hero.cover}
-                    width={2000}
-                    sizes="(min-width: 720px) 82vw, 100vw"
-                    alt={hero.title}
-                    loading="eager"
-                    transitionName={`cover-${hero.slug}`}
+                    image={p.cover}
+                    class="cs-plate"
+                    width={900}
+                    sizes="(min-width: 980px) 30vw, (min-width: 560px) 45vw, 50vw"
+                    alt={p.title}
+                    loading={i < 4 ? 'eager' : 'lazy'}
+                    transitionName={`cover-${p.slug}`}
                   />
                 ) : (
-                  <div class="gallery-cell__placeholder">無影像 / NO IMAGE</div>
+                  <div class="cs-frame__placeholder">無影像 / NO IMAGE</div>
                 )}
               </a>
-              <div class="gallery-cell__info">
-                <h2 class="gallery-cell__title">{hero.title}</h2>
-                <span class="gallery-cell__date">{fmtDate(hero.publishedAt)}</span>
-              </div>
-            </article>
-          </div>
-        )}
-
-        {rest.length > 0 && (
-          <div class="gallery-grid">
-            {rest.map((p, i) => (
-              <article class="gallery-cell" data-reveal>
-                <a class="gallery-cell__frame" href={`/post/${p.slug}`}>
-                  {p.cover ? (
-                    <Plate
-                      image={p.cover}
-                      width={900}
-                      sizes="(min-width: 720px) 30vw, 100vw"
-                      alt={p.title}
-                      loading={i < 3 ? 'eager' : 'lazy'}
-                      transitionName={`cover-${p.slug}`}
-                    />
-                  ) : (
-                    <div class="gallery-cell__placeholder">無影像 / NO IMAGE</div>
+              <div class="cs-cell__info">
+                <h3 class="cs-cell__title">{p.title}</h3>
+                <div class="cs-cell__meta">
+                  <span class="entry__num">{fmtDate(p.publishedAt)}</span>
+                  {p.themes?.length > 0 && (
+                    <span class="entry__themes">
+                      {p.themes.map((t) => <a href={`/themes/${t.slug}`}>{t.title}</a>)}
+                    </span>
                   )}
-                </a>
-                <div class="gallery-cell__info">
-                  <h3 class="gallery-cell__title">{p.title}</h3>
-                  <span class="gallery-cell__date">{fmtDate(p.publishedAt)}</span>
                 </div>
-              </article>
-            ))}
-          </div>
-        )}
-      </div>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
     ) : (
       <p class="empty">
         還沒有任何一捲被沖洗出來。<br />
-        第一組影像集顯影之後，這面牆就會排上影像——在那之前，燈箱是暗的。
+        第一組影像集顯影之後，這片印樣台就會排上格子——在那之前，燈箱是暗的。
       </p>
     )}
   </div>
 </Base>
+
+<style>
+  @layer pages {
+    /* ---- 影像的牆（v8 U3）-------------------------------------------------
+       參照杉本博司、川內倫子的作品頁：作品原比例、四周留白、下方一行展籤，
+       沒有任何機器數據。裁切、資料條、hover 變色都已移除——hover 只讓標題出現底線。 */
+    .contact-sheet {
+      list-style: none;
+      /* 一縫一主（L12）：標頭→牆的縫由 margin-top 單獨擁有，與全站同值；
+         牆的底不再墊 padding／末列 margin，牆→訂閱框的縫只歸 .subscribe。 */
+      margin: var(--rhythm-c) 0 0;
+      padding: 0; /* 清掉 <ol> 預設 padding-inline-start:40px */
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      /* 每件作品佔兩列（作品／展籤），以 subgrid 對齊：同列作品下緣是同一條掛線。
+         列與列之間的距離用 row-gap（只在兩列之間，不在最末）；格內 subgrid 自己歸零。 */
+      row-gap: clamp(3rem, 9vh, 6.5rem);
+      column-gap: clamp(1.25rem, 3.5vw, 3.5rem);
+      --hang: min(70vh, 26rem); /* 掛線高度上限：直幅作品不會比橫幅高出整列 */
+    }
+    @media (min-width: 560px) {
+      .contact-sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 980px) {
+      .contact-sheet {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        --hang: clamp(14rem, 25vw, 24rem);
+      }
+    }
+
+    .cs-cell {
+      display: grid;
+      grid-row: span 2;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+
+    .cs-frame {
+      align-self: end; /* 掛線：作品落在同一條下緣 */
+      display: block;
+      /* 不裁切：寬度由原比例與掛線高度共同決定，高度＝寬 ÷ 比例。 */
+      width: min(100%, calc(var(--hang) * var(--ar)));
+    }
+    .cs-frame__placeholder {
+      aspect-ratio: 3 / 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-dim);
+      font-size: var(--step--2);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      border: 1px solid var(--line);
+    }
+
+    /* 展籤：標題＋日期＋主題，安靜地在作品下方。 */
+    .cs-cell__info {
+      margin-top: clamp(0.9rem, 1.8vh, 1.2rem);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .cs-cell__title {
+      font-family: var(--font-title);
+      font-size: var(--step-1);
+      font-weight: var(--fw-regular);
+      letter-spacing: 0.01em;
+      line-height: 1.25;
+      color: var(--text);
+      text-decoration: underline;
+      text-decoration-color: transparent; /* hover 時瞬時出現（框不演戲：無過渡） */
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.22em;
+    }
+    .cs-cell:hover .cs-cell__title,
+    .cs-cell:focus-within .cs-cell__title {
+      text-decoration-color: currentColor;
+    }
+    .cs-cell__meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      align-items: baseline;
+    }
+  }
+</style>

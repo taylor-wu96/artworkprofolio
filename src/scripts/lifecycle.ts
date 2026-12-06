@@ -1,7 +1,7 @@
 // 行為腳本的統一生命週期契約（ROADMAP-v2 · E3）。
 //
 // 問題：七支腳本各自手寫「首次執行 ＋ astro:* 重綁」，而且事件還不一致——
-// reveal 用 astro:after-swap、develop/read-progress/reticle/audio 用 astro:page-load。
+// reveal 用 astro:after-swap、develop 用 astro:page-load。
 // 不一致＝「改了沒套用到」的溫床（換頁後某段行為忘了重醒）。
 //
 // 契約：凡是「每頁要重新查 DOM／重綁」的工作，一律包進 onPage()——

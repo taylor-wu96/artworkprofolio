@@ -9,10 +9,14 @@ import type { SketchModule } from './types';
 type Loader = () => Promise<{ default: SketchModule } | { sketch: SketchModule }>;
 
 export const registry: Record<string, Loader> = {
-  // R3F 點雲（既有 Hero3D 收編進 runtime——證明 React 只是眾引擎之一）。
-  'light-field': () => import('./light-field'),
   // 原生 WebGL fragment shader 光場（首發引擎範本）。
   'drift-light': () => import('./drift-light'),
+  // 《金魚塘》——水面之下的 landing（ROADMAP-v7 樂章一）。
+  'goldfish-pond': () => import('./goldfish-pond'),
+  // 《金魚塘 II》——實物投影（photogram）；ROADMAP-v8 §四，並陳於 /lab/goldfish。
+  'goldfish-pond-ii': () => import('./goldfish-pond-ii'),
+  // 《金魚塘 III》——II 的魚沉進深水：朦朧、潮濕、安靜。
+  'goldfish-pond-iii': () => import('./goldfish-pond-iii'),
 };
 
 export function hasSketch(id: string): boolean {

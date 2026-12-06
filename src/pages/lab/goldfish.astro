@@ -1,0 +1,83 @@
+---
+// 實驗室：金魚塘 I／II／III 並陳（ROADMAP-v8 · S2）。
+// 給創作者比較用的內部頁：不掛全站導覽、不進 sitemap、noindex。
+// 不寫任何站上語彙——標籤只用作品的技術 id。
+// 參數：?seed=數字 換一池魚（II、III）；桌機三欄並陳、手機上下並陳。
+import Sketch from '../../components/Sketch.astro';
+---
+
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>lab / goldfish-pond · ii · iii</title>
+  </head>
+  <body>
+    <main class="lab">
+      <figure class="stage">
+        <Sketch sketchId="goldfish-pond" variant="inline" height="100%" persist />
+        <figcaption>goldfish-pond</figcaption>
+      </figure>
+      <figure class="stage">
+        <Sketch sketchId="goldfish-pond-ii" variant="inline" height="100%" persist />
+        <figcaption>goldfish-pond-ii</figcaption>
+      </figure>
+      <figure class="stage">
+        <Sketch sketchId="goldfish-pond-iii" variant="inline" height="100%" persist />
+        <figcaption>goldfish-pond-iii</figcaption>
+      </figure>
+    </main>
+    <script>
+      import { init } from '../../scripts/sketches';
+      // ?seed= 改變 II／III 的魚群（I 沒有種子參數）。須在載入器掃描前寫進 data-params。
+      const seed = Number(new URLSearchParams(location.search).get('seed'));
+      if (Number.isFinite(seed) && seed > 0) {
+        for (const id of ['goldfish-pond-ii', 'goldfish-pond-iii']) {
+          const host = document.querySelector<HTMLElement>(`[data-sketch-id="${id}"]`);
+          if (host) host.dataset.params = JSON.stringify({ seed });
+        }
+      }
+      init();
+    </script>
+  </body>
+</html>
+
+<style>
+  @layer pages {
+    body {
+      margin: 0;
+      background: #000;
+      height: 100%;
+    }
+    .lab {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      height: 100vh;
+      background: #222;
+    }
+    .stage {
+      position: relative;
+      margin: 0;
+      background: #000;
+      overflow: hidden;
+    }
+    figcaption {
+      position: absolute;
+      left: 16px;
+      bottom: 14px;
+      font: 11px/1 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+      letter-spacing: 0.08em;
+      color: #737373;
+      pointer-events: none;
+    }
+    @media (max-width: 767px) {
+      .lab {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: repeat(3, minmax(0, 1fr));
+      }
+    }
+  }
+</style>

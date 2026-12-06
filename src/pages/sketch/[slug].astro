@@ -6,8 +6,6 @@ import { PortableText } from 'astro-portabletext';
 import PortableImage from '../../components/PortableImage.astro';
 import Sidenote from '../../components/Sidenote.astro';
 import Sketch from '../../components/Sketch.astro';
-import { archiveSignature } from '../../lib/signature.js';
-import { signatureGlyph } from '../../lib/glyph.js';
 
 export async function getStaticPaths() {
   const slugs = await safeFetch(SKETCH_SLUGS);
@@ -24,7 +22,6 @@ if (!sketch) {
 const fmtDate = (d) =>
   d ? new Date(d).toLocaleDateString('zh-TW', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
 
-const sig = archiveSignature(slug, sketch.capture, sketch.cover?.asset?.metadata);
 
 // 半真拍攝/媒材資料：有填才顯示。
 const cap = sketch.capture ?? {};
@@ -60,16 +57,6 @@ const thumb = (img) => urlFor(img).width(640).height(480).fit('crop').url();
           {sketch.themes?.length > 0 &&
             sketch.themes.map((t) => <a href={`/themes/${t.slug}`}>{t.title}</a>)}
         </div>
-        {/* S1 誠實化：有真座標/年份才顯示生成式編碼；引擎是互動作品的真訊號，故另計。 */}
-        {(sig.real || engineLabel) && (
-          <p class="data-strip work__data">
-            {sig.coord && <span>{sig.coord}</span>}
-            {sig.real && <span class="data-strip__sig">{sig.code}</span>}
-            {sig.real && <span>CH.{sig.channel}</span>}
-            {engineLabel && <span>▸{engineLabel}</span>}
-          </p>
-        )}
-        <div class="work__glyph" set:html={signatureGlyph(slug, { size: 44 })} />
         {captureMeta.length > 0 && (
           <p class="work__capture">
             {captureMeta.map((m) => <span>{m}</span>)}
@@ -117,93 +104,90 @@ const thumb = (img) => urlFor(img).width(640).height(480).fit('crop').url();
 </Base>
 
 <style>
-  .work__data {
-    grid-column: 1 / -1;
-    margin-top: var(--rhythm-a);
-  }
-  .sketch-engine {
-    font-family: var(--font-mono);
-    letter-spacing: var(--track-ui);
-    color: var(--accent); /* 引擎＝這台機器「活著」的訊號（合法綠） */
-  }
-  /* 作品舞台：全幅、暗場、沉入式。Sketch 外層 .plate 等同 .sketch（子元件）→ :global。 */
-  :global(.sketch-stage) {
-    width: 100%;
-    margin-block: var(--rhythm-b) var(--rhythm-c);
-  }
+  @layer pages {
+        .sketch-engine {
+      font-family: var(--font-mono);
+      letter-spacing: var(--track-ui);
+      color: var(--accent); /* 引擎＝這台機器「活著」的訊號（合法綠） */
+    }
+    /* 作品舞台：全幅、暗場、沉入式。Sketch 外層 .plate 等同 .sketch（子元件）→ :global。 */
+    :global(.sketch-stage) {
+      width: 100%;
+      margin-block: var(--rhythm-b) var(--rhythm-c);
+    }
 
-  .work__capture {
-    grid-column: 1 / -1;
-    margin-top: var(--rhythm-i);
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.2rem;
-    font-size: var(--step--2);
-    letter-spacing: var(--track-hair);
-    color: var(--text-dim);
-  }
-  .work__capture span {
-    position: relative;
-  }
-  .work__capture span + span::before {
-    content: '·';
-    position: absolute;
-    left: -0.7rem;
-    color: var(--text-dim);
-  }
+    .work__capture {
+      grid-column: 1 / -1;
+      margin-top: var(--rhythm-i);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      font-size: var(--step--2);
+      letter-spacing: var(--track-hair);
+      color: var(--text-dim);
+    }
+    .work__capture span {
+      position: relative;
+    }
+    .work__capture span + span::before {
+      content: '·';
+      position: absolute;
+      left: -0.7rem;
+      color: var(--text-dim);
+    }
 
-  .sketch-desc {
-    margin-top: var(--rhythm-a);
-  }
+    .sketch-desc {
+      margin-top: var(--rhythm-a);
+    }
 
-  /* 檔案動線：暗房縮圖網格（與作品頁 related 視覺一致）。 */
-  .post-nav {
-    margin-top: var(--rhythm-c);
-    padding-top: var(--rhythm-b);
-    border-top: 1px solid var(--line);
-  }
-  .post-nav__label {
-    display: block;
-    margin-bottom: var(--rhythm-a);
-    color: var(--text-dim);
-  }
-  .post-nav__related {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: clamp(1rem, 2.5vw, 1.6rem);
-  }
-  .post-nav__thumb {
-    display: block;
-    aspect-ratio: 4 / 3;
-    overflow: hidden;
-    background: color-mix(in oklab, var(--text) 6%, transparent);
-  }
-  .post-nav__thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
-  }
-  .post-nav__rtitle {
-    display: block;
-    margin-top: var(--rhythm-i);
-    font-size: var(--step--1);
-    color: var(--text);
-    transition: color var(--dur) var(--ease);
-  }
-  .post-nav__item a:hover .post-nav__rtitle {
-    color: var(--accent);
-  }
-  .post-nav__item a:hover .post-nav__thumb img {
-    opacity: 0.82;
-    transform: scale(1.03);
-  }
-  @media (min-width: 720px) {
+    /* 檔案動線：暗房縮圖網格（與作品頁 related 視覺一致）。 */
+    .post-nav {
+      margin-top: var(--rhythm-c);
+      padding-top: var(--rhythm-b);
+      border-top: 1px solid var(--line);
+    }
+    .post-nav__label {
+      display: block;
+      margin-bottom: var(--rhythm-a);
+      color: var(--text-dim);
+    }
     .post-nav__related {
-      grid-template-columns: repeat(4, 1fr);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: clamp(1rem, 2.5vw, 1.6rem);
+    }
+    .post-nav__thumb {
+      display: block;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: color-mix(in oklab, var(--text) 6%, transparent);
+    }
+    .post-nav__thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .post-nav__rtitle {
+      display: block;
+      margin-top: var(--rhythm-i);
+      font-size: var(--step--1);
+      color: var(--text);
+      text-decoration: underline;
+      text-decoration-color: transparent;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+    }
+    /* v8：hover 不縮放、不變暗縮圖，只讓標題出現底線。 */
+    .post-nav__item a:hover .post-nav__rtitle {
+      text-decoration-color: currentColor;
+    }
+    @media (min-width: 720px) {
+      .post-nav__related {
+        grid-template-columns: repeat(4, 1fr);
+      }
     }
   }
 </style>

@@ -1,0 +1,32 @@
+/* =========================================================================
+   LEGACY（ROADMAP-v8 S1 封存）— 只准刪，不准加。
+   整包經 global.css 以 `@import … layer(legacy)` 載入＝全站最低優先層；
+   以下各層在其內成為 legacy.tokens / legacy.base / …（內部順序不變）。
+   新樣式一律寫進 global.css 宣告的新層（reset → tokens → primitives →
+   components → pages），會自動蓋過這裡。逐頁搬遷時，從這裡刪掉該頁專屬選擇器。
+   -------------------------------------------------------------------------
+   灰階・生機・門檻 — 攝影 zine（v2）
+   依據：DESIGN.md v2（落地）＋ .agents/skills/Design.md（母文件通則）
+   定調：整站是灰階的、安靜衰敗的空間；綠是裡面唯一還活著的東西——稀少、克制。
+   兩個房間：亮房（閱讀，宋體內文）／暗房（圖錄・作品・3D）。共用 12 欄脊椎。
+   規則：無卡片、無陰影、無漸層（藝術品/光場除外）、影像不裁切。
+
+   ── 組織（v2.x・階段 I）───────────────────────────────────────────────
+   1016 行單檔已拆成 CSS cascade layers，依「原始碼區塊順序」宣告層序，
+   使層疊結果與拆檔前等價（layer 優先於 specificity，故層序＝原區塊順序）。
+     tokens      原色／字體／地基 token／語意表面（亮房預設＋暗房重映）
+     base        reset／排版尺度／12 欄網格
+     layout      頁首/導覽/聲音開關／光揭示轉場／HERO／區段標頭
+     components  作品檔案／作品內頁與長文／影像集／空狀態／頁尾
+     machine     觀看的機器：資料條（Ikeda）＋機器視覺準星（凝視/監視）
+     media       影像顯影／入場揭示／放映模式／全域減少動態偏好
+   ========================================================================= */
+
+@layer tokens, base, layout, components, machine, media;
+
+@import './layers/tokens.css';
+@import './layers/base.css';
+@import './layers/layout.css';
+@import './layers/components.css';
+@import './layers/machine.css';
+@import './layers/media.css';
