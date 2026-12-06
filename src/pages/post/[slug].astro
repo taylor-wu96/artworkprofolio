@@ -6,6 +6,7 @@ import { PortableText } from 'astro-portabletext';
 import PortableImage from '../../components/PortableImage.astro';
 import Sidenote from '../../components/Sidenote.astro';
 import Plate from '../../components/Plate.astro';
+import Zine from '../../components/Zine.astro';
 import { readExif } from '../../lib/signature.js';
 import { ogImageUrl } from '../../lib/og.js';
 
@@ -26,6 +27,7 @@ const fmtDate = (d) =>
 
 // 依分類決定 activeSection 與標籤名稱
 const category = post.category || 'artwork';
+const isZine = post.zinePages?.length > 0;
 const activeSection = category === 'gallery' ? 'gallery' : (category === 'essay' ? 'writings' : 'works');
 const labelName = category === 'gallery' ? '影像 / Gallery' : (category === 'essay' ? '創作 / Essay' : '作品 / Work');
 
@@ -324,7 +326,10 @@ const statement = wallText ?? (() => {
           )}
         </header>
 
-        {post.cover && (
+        {isZine ? (
+          /* 小誌：書頁本身就是作品，封面是第 1 頁，不再另放封面大圖。 */
+          <Zine pages={post.zinePages} title={post.title} />
+        ) : post.cover && (
           <Plate
             image={post.cover}
             class="work__cover"
