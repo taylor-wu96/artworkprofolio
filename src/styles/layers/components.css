@@ -288,16 +288,15 @@
     }
   }
 
-  */
-
   /* ---- 文章 / 作品內頁（圖錄跨頁）------------------------------------- */
   /* 進門退一步（ROADMAP-v4 B1・痛點2）：作品/影像集/互動內頁的標頭原本貼著黏性
      導覽下緣（只有 .essay-layout 自帶頂距）。統一吃 --page-top 母距治根；散文版型
      已自有 padding，不在此列。原孤兒 .work 規則（無任何頁面使用）已移除。 */
+  /* 待決：此規則因上方多餘的註解結尾從未生效（Astro 7 升級時發現），維持停用待作者決定。
   .artwork-layout,
   .gallery-layout {
     padding-block-start: var(--page-top);
-  }
+  } */
 
   .work__header {
     margin-top: var(--rhythm-b);
