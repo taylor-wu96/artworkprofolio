@@ -112,23 +112,21 @@
 
 **核心原則：字體是空間材質，不只是文字載體。**
 
-三套字體，各司其職：標題＝精緻黑體、長文＝明體、資料＝等寬。
+三種角色，四套字體，**全部自架**（清單在 `src/lib/fonts.mjs`，來源檔與補字方法見 `tools/fonts/README.md`）：
 
 ```css
---font-title: 'Helvetica Neue', Helvetica, 'Inter', Arial, 'Noto Sans TC', 'PingFang TC', sans-serif;
-/* 標題（暗房 index/作品題名・影像集 hero）。拉丁→Helvetica grotesque，中文→思源黑體。
-   中英同為無襯線＝混排一致；精緻靠展示輕量(300–400)＋收字距＋留白，不靠粗細。
-   對標 clab／produx／studioarvia 的冷冽當代設計感（2026-07-01，取代原明體標題）。*/
-
---font-read: 'Noto Serif TC', 'Source Han Serif TC', 'Songti TC', Georgia, serif;
-/* 亮房長文。宋體有文學的重量與溫度，讓閱讀者沉進去。明體只留給長文閱讀。*/
-
---font-ui:   'Helvetica Neue', Helvetica, 'Inter', Arial, 'PingFang TC', sans-serif;
-/* 介面預設。瑞士無襯線：中性、精準、不干擾內容。*/
-
---font-mono: 'SF Mono', 'JetBrains Mono', ui-monospace, monospace;
-/* 資料精度層。等寬字的機器感，承載座標、編碼、時間戳。*/
+--font-title: 'Inter', …, 'Noto Serif TC', …;   /* 標題：拉丁／數字 grotesque ＋ 中文明體 */
+--font-read:  'Noto Serif TC', …;               /* 亮房長文：明體的重量與溫度 */
+--font-ui:    'Inter', …, 'Noto Sans TC', …;    /* 介面：中性、精準、不干擾內容 */
+--font-mono:  'JetBrains Mono', 'Noto Sans TC', …; /* 資料精度層：座標、編碼、時間戳 */
 ```
+
+**鐵律（2026-12-12）：每一組的拉丁與中文第一順位都必須是自架字體。** 系統字體（Helvetica、蘋方、SF Mono…）
+只當載入前的替身——它們在 Windows／Android 上不存在，寫在前面等於每台電腦看到不同的網站。
+等寬組一定要指名中文字體：只寫 `monospace`，Windows 會拿細明體顯示中文。
+`tests/fonts.spec.ts` 會檢查畫面上沒有任何字掉回系統字體。
+
+標題中文用明體或黑體：2026-07-01 曾改黑體，v8 起維持明體，待創作者拍板。
 
 **字重階梯（依房間混用，不是平階層）**
 

@@ -25,6 +25,8 @@
     margin: 0;
   }
 
+  button, input { font-family: inherit; } /* 預設不繼承，箭頭會掉回 Arial */
+
   ::selection {
     background: var(--text);
     color: var(--surface);

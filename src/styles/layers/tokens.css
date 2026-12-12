@@ -15,20 +15,19 @@
     --hero-bg: var(--gallery);
 
     /* ---- 編輯雙體：介面無襯線 / 長文宋體 -------------------------------- */
-    --font-ui: 'Helvetica Neue', Helvetica, 'Inter', Arial, 'PingFang TC',
-      'Noto Sans TC', system-ui, sans-serif;
-    --font-read: 'Noto Serif TC', 'Source Han Serif TC', 'Songti TC', Georgia,
-      'Times New Roman', serif;
-    /* 資料精度層（Ikeda）：等寬字承載座標／編碼／時間戳。 */
-    --font-mono: 'SF Mono', 'JetBrains Mono', 'Roboto Mono', ui-monospace,
-      'Menlo', 'Consolas', monospace;
-    /* 標題雙體（creator 回饋 2026-06-30）：英文＋數字＝Helvetica grotesque，中文＝明體
-       （Noto Serif TC）。靠 font stack 的 script fallback：拉丁/數字命中前段 Helvetica；
+    /* 每組第一順位都是自架字體（src/lib/fonts.mjs），各平台看到的一樣；後面只是載入前的替身。 */
+    --font-ui: 'Inter', 'Helvetica Neue', Arial, 'Noto Sans TC', 'PingFang TC',
+      'Microsoft JhengHei', sans-serif;
+    --font-read: 'Noto Serif TC', 'Songti TC', Georgia, serif;
+    /* 資料精度層（Ikeda）：等寬字承載座標／編碼／時間戳。中文必須指名黑體：
+       只寫 monospace 的話，Windows 會拿細明體來顯示。 */
+    --font-mono: 'JetBrains Mono', 'Noto Sans TC', ui-monospace, Consolas, monospace;
+    /* 標題雙體（creator 回饋 2026-06-30）：英文＋數字＝grotesque（Inter），中文＝明體
+       （Noto Serif TC）。靠 font stack 的 script fallback：拉丁/數字命中前段 Inter；
        中文無命中、落到後段明體。鐵律：前段絕不放 generic（sans-serif）。
        合併註記（2026-12-06）：main 線 2026-07-01 曾改為黑體（Noto Sans TC）；v8 這一輪
        創作者指示「不調整字體」，故維持明體，待創作者拍板。 */
-    --font-title: 'Helvetica Neue', Helvetica, 'Inter', Arial,
-      'Noto Serif TC', 'Source Han Serif TC', 'Songti TC', serif;
+    --font-title: 'Inter', 'Helvetica Neue', Arial, 'Noto Serif TC', 'Songti TC', serif;
 
     /* ---- 地基 ①：間距（8px 模數・t-shirt 命名）------------------------- */
     --space-2xs: 8px;

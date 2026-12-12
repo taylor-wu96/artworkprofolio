@@ -140,6 +140,8 @@ for (const file of astroFiles) {
   for (const b of blocks) {
     const attrs = b[1];
     const body = b[2];
+    // 唯一例外：Base.astro 注入的 @font-face（src/lib/fonts.mjs）。它不是樣式規則，不參與層的勝負。
+    if (/set:html=\{fontFaceCss\}/.test(attrs) && !body.trim()) continue;
     const line = src.slice(0, b.index).split('\n').length;
     astroStyleLines += body.split('\n').length;
     if (/is:global/.test(attrs)) log('ERROR', file, line, '<style is:global> 禁用——全域樣式寫進 src/styles 的層裡');

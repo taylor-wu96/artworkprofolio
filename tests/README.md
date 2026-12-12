@@ -20,7 +20,7 @@ npm run test:visual:update   # 內容/版面「刻意」變動後，重生 basel
 
 - `reducedMotion: 'reduce'`（config）→ 停所有 CSS 動畫；3D 光場改 `frameloop='demand'` 凍結一幀（同時兌現 DESIGN §4.5）。
 - 3D canvas 以 `mask` 遮蓋（WebGL 點雲隨機、非回歸目標）。
-- `settle()`：等 `load` →強制載入宋體兩字重（消 fallback 競態）→預捲觸發 lazy 影像→等 `<img>` 解碼，每步都有逾時護欄。
+- `settle()`：等 `load` →強制載入全站自架字體（消 fallback 競態）→預捲觸發 lazy 影像→等 `<img>` 解碼，每步都有逾時護欄。
 
 ## 什麼時候會紅、該怎麼辦
 

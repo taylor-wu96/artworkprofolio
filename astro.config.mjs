@@ -4,6 +4,7 @@ import { loadEnv } from 'vite';
 import react from '@astrojs/react';
 import sanity from '@sanity/astro';
 import sitemap from '@astrojs/sitemap';
+import subsetFonts from './tools/subset-fonts.mjs';
 
 // astro.config 在 Astro 載入 env 之前就執行，所以 import.meta.env 在這裡拿不到，
 // 改用 Vite 的 loadEnv 讀同一組 PUBLIC_ 變數。
@@ -29,5 +30,7 @@ export default defineConfig({
     }),
     // /lab/ 是給創作者比較用的內部頁，不進 sitemap。
     sitemap({ filter: (page) => !page.includes('/lab/') }),
+    // 自架字體：建置後把中文字體裁到站上實際用到的字。
+    subsetFonts(),
   ],
 });
