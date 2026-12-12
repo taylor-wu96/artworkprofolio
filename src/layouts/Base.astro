@@ -5,6 +5,7 @@ import Lightbox from '../components/Lightbox.astro';
 import Newsletter from '../components/Newsletter.astro';
 import { safeFetch } from '../lib/sanity.js';
 import { NAV_COUNTS } from '../lib/queries.js';
+import { fontFaceCss, preloadFonts } from '../lib/fonts.mjs';
 
 interface Props {
   title?: string;
@@ -53,14 +54,12 @@ const showWritings = (navCounts?.essays ?? 0) > 0 || isWritings;
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <!-- 三體：標題黑體 Noto Sans TC（grotesque，展示用輕量→中量）＋ 長文宋體 Noto Serif TC
-         （CJK 由 unicode-range 自動 subset；display=swap 避免 FOIT）。 -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;600&display=swap"
-    />
+    {/* 自架字體（清單與理由見 src/lib/fonts.mjs）。persist：換頁時保留同一份 @font-face，
+        否則 ClientRouter 重插樣式會讓字體重新載入、閃一次替身。 */}
+    {preloadFonts.map((href) => (
+      <link rel="preload" href={href} as="font" type="font/woff2" crossorigin data-astro-transition-persist={href} />
+    ))}
+    <style is:inline set:html={fontFaceCss} data-astro-transition-persist="site-fonts"></style>
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />

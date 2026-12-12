@@ -7,7 +7,7 @@ import type { Page } from '@playwright/test';
 export async function settle(page: Page) {
   await page.waitForLoadState('load');
 
-  // ① 強制載入長文宋體（兩字重）——`fonts.ready` 會在 @font-face 還沒被 CSS 註冊前就 resolve，
+  // ① 強制載入全站自架字體（每個檔案涵蓋 400–600）——`fonts.ready` 會在 @font-face 還沒被 CSS 註冊前就 resolve，
   //    造成 fallback→serif 競態（mobile 文字頁的主要 flaky 來源）。明確 load 才能消除。
   //    包 race 逾時：字體 CDN 慢/擋時不拖垮整測。
   await page
@@ -17,8 +17,9 @@ export async function settle(page: Page) {
       const guard = new Promise((r) => setTimeout(r, 4000));
       await Promise.race([
         Promise.all([
-          f.load("400 16px 'Noto Serif TC'").catch(() => {}),
-          f.load("600 16px 'Noto Serif TC'").catch(() => {}),
+          ...["'Noto Serif TC'", "'Noto Sans TC'", "'Inter'", "'JetBrains Mono'"].map((n) =>
+            f.load(`400 16px ${n}`, '字A').catch(() => {}),
+          ),
         ]),
         guard,
       ]);

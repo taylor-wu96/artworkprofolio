@@ -31,7 +31,9 @@
     "styled-components": "^6.4.2"
   },
   "devDependencies": {
-    "@playwright/test": "^1.61.1"
+    "@playwright/test": "^1.61.1",
+    "fontverter": "^2.1.0",
+    "subset-font": "^2.10.0"
   },
   "overrides": {
     "@vercel/frameworks": {
