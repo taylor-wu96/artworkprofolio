@@ -17,13 +17,7 @@
 //   textBand: number  — 畫面底部保留給文字的高度比例（0..0.5）；魚不游進去，字永遠清晰
 //   water: boolean    — 水體模式（＝ goldfish-pond-iii）：見下
 //
-// 水體模式（III，創作者 2026-12-06：「維持第一版在深層的海悠遊的感覺、朦朧，
-// 但不要那麼躁動；第二版的魚游得比較好」）：
-//   · 保留 v1 的水：帶水青的深黑、上亮下暗的深度、光從水面落下、懸浮微粒。
-//   · 去掉 v1 的躁動：光不再是銳利的光網，而是放大、柔化、慢五倍的光暈；
-//     微粒稀疏且只緩慢下沉；不灑漣漪。
-//   · 朦朧：魚隔著水被看見——越深越被水色吞沒、越糊；身邊有一圈散射的微光；
-//     折射比 II 大而慢（隔著會動的水看）。魚會緩慢地浮上、沉下，在霧裡出沒。
+// III：黑白的水面倒影和水下的魚共用波形，魚背的反光隨游姿轉向。
 
 import type { SketchModule, SketchContext, SketchInstance } from './types';
 
@@ -32,6 +26,9 @@ const N = 10; // 模擬用脊椎點數（頭 → 尾鰭末端）
 const M = 2 * (N - 1) + 1; // 繪製用點數：Catmull-Rom 加密，彎處不見關節
 const TAIL_START = 0.55; // 脊椎參數 s ∈ [0, 0.55) 為身體，[0.55, 1] 為尾鰭
 const FIN_SLOTS = 4; // 每尾：左右胸鰭、左右腹鰭
+// 水下斜射的天光與垂直視線之半向量，取它在水面上的投影。
+const HALF_X = -0.20;
+const HALF_Y = 0.30;
 
 const VERT = `
 attribute vec2 p;
@@ -47,7 +44,9 @@ uniform float u_time;
 uniform float u_bright;               // 捲動淡出（dissolve）
 uniform float u_count;
 uniform vec2  u_spine[${MAX_FISH * M}];
-uniform vec4  u_fish[${MAX_FISH}];     // x=maxW y=depth z=bodyLen w=unused
+uniform vec3  u_fish[${MAX_FISH}];     // x=maxW y=depth z=bodyLen
+uniform vec4  u_motion[${MAX_FISH}];   // x=側傾 y=反射可見度 z=肩位 w=尾幅
+uniform vec3  u_current[${MAX_FISH}];  // 尾流中心 xy、推水強度
 uniform vec3  u_bound[${MAX_FISH}];    // 包圍圓：xy 中心 z 半徑
 uniform vec4  u_fins[${MAX_FISH * FIN_SLOTS}]; // xy 基點 z 角度 w 長度
 uniform vec2  u_eyes[${MAX_FISH * 2}];
@@ -83,7 +82,7 @@ float screenB(float a, float b){ return 1.0 - (1.0 - a) * (1.0 - b); }
 
 // 雨落在水面：一層網格，每格每個週期可能落下一滴（位置、時刻都隨機），
 // 打出一圈向外擴、越走越淡的細漣漪。回傳 xy＝漣漪斜面造成的折射位移方向×強度、z＝波峰亮度。
-// 環的半徑上限（0.38 格）＋落點偏移（±0.12 格）不超出本格，故不需查鄰格。
+// 在半徑 0.38 格內收掉波尾，避免在相鄰格間切出直線。
 vec3 rainLayer(vec2 p, float sc, float per, float dens, float seed){
   vec2 sp = p / sc;
   vec2 cell = floor(sp);
@@ -95,12 +94,16 @@ vec3 rainLayer(vec2 p, float sc, float per, float dens, float seed){
   vec2 o = (vec2(hash(cell + vec2(cyc, 0.7)), hash(cell + vec2(3.3, -cyc))) - 0.5) * 0.24;
   vec2 d = fr - o;
   float r = length(d) + 1e-4;
-  float w = 0.03 + ph * 0.05;                         // 波包隨擴散變寬
-  float x = (r - ph * 0.38) / w;
-  float env = (1.0 - ph) * (1.0 - ph) * smoothstep(0.0, 0.06, ph);
-  float pack = exp(-x * x) * env;
-  float splash = exp(-r * r / 0.0012) * smoothstep(0.07, 0.0, ph);   // 落下瞬間的一點亮
-  return vec3((d / r) * sin(x * 2.4) * pack, max(cos(x * 2.4), 0.0) * pack + splash * 0.8);
+  // 落下時先有細小的水凹，主波之後跟著一圈更淡的回波。
+  float x = (r - 0.36 * ph * (1.3 - 0.3 * ph)) / (0.016 + 0.024 * ph);
+  float env = smoothstep(0.0, 0.055, ph) * (1.0 - smoothstep(0.04, 1.0, ph));
+  env *= 1.0 - smoothstep(0.31, 0.38, r);
+  float wave = exp(-x * x * 0.54) + 0.16 * exp(-0.5 * (x + 2.5) * (x + 2.5));
+  vec2 radial = d / r;
+  float face = dot(radial, vec2(-0.48, 0.88));
+  float crest = max(cos(x * 2.5), 0.0) * smoothstep(-0.65, 0.82, face);
+  float splash = exp(-r * r * 1400.0) * (1.0 - smoothstep(0.0, 0.075, ph));
+  return vec3(radial * sin(x * 2.5) * wave * env, crest * wave * env + splash * 0.65);
 }
 
 void main(){
@@ -115,11 +118,13 @@ void main(){
   // 漣漪是水面的斜率——它折射底下的一切（光網、魚），這才是「濕」。
   vec3 rain = vec3(0.0);
   if (u_rain > 0.5) {
-    rain += rainLayer(p0, 0.20, 2.6, 0.42, 1.0);
-    rain += rainLayer(p0 + 0.37, 0.12, 2.1, 0.32, 5.0) * 0.7;
+    // 落點跟著波面偏移；斜看時圓環的遠端稍扁。
+    vec2 plane = p0 * vec2(1.0, 1.15 + p0.y * 0.12);
+    plane += 0.009 * (vec2(noise(p0 * 13.0 + t * 0.12), noise(p0.yx * 17.0 - t * 0.09)) - 0.5);
+    rain += rainLayer(plane, 0.225, 2.55, 0.32, 1.0);
+    rain += rainLayer(plane + 0.37, 0.135, 2.1, 0.19, 5.0) * 0.58;
   }
-  vec2 rainOff = rain.xy * 0.009;
-  p += rainOff;
+  p += rain.xy * 0.008;
   // 隔著會動的水看：低頻、緩慢、比 II 大的折射（朦朧的來源之一）。
   p += 0.0065 * vec2(noise(p * 1.7 + vec2(t * 0.035, 0.0)) - 0.5,
                      noise(p * 1.7 + vec2(5.2, t * 0.03)) - 0.5)
@@ -150,47 +155,49 @@ void main(){
   float v = 0.0;
 
 #if WATER
-  // ── 水體：帶水青的深黑，上方較透、往下沉暗（深度）─────────────────
-  vec3 DEEP = vec3(0.016, 0.028, 0.031);
-  vec3 LIFT = vec3(0.058, 0.092, 0.094);
-  float depthG = smoothstep(-0.75, 0.7, p0.y);              // 1＝近水面
-  float slow = fbm(p0 * 1.1 + vec2(t * 0.006, -t * 0.004));
-  vec3 col = mix(DEEP, LIFT, depthG * 0.8 + (slow - 0.5) * 0.22);  // 底色只微微起伏（太大會像煙）
-
-  // 潮濕的本體（創作者回饋：寬柔的光暈「一點潮濕的質地都沒有」）：
-  // 回到 v1 的細光網——水面折射在水底與魚背上晃動的光——但比 v1 慢、比 v1 暗。
-  // 整片光網先經一層液態流場扭曲，才有「隔著水」的濕。
-  vec2 flow = vec2(fbm(p0 * 2.1 + vec2(t * 0.025, -t * 0.018)),
-                   fbm(p0 * 2.1 + vec2(7.31 - t * 0.022, t * 0.02))) - 0.5;
-  vec2 cp = (p0 + flow * 0.045 + rainOff * 1.6) * 4.0;
-  float c1 = fbm(cp + vec2(t * 0.045, t * 0.032));
-  float c2 = fbm(cp - vec2(t * 0.036, t * 0.05) + 3.7);
-  float glow = pow(smoothstep(0.6, 1.0, 1.0 - abs(c1 - c2) * 2.6), 3.0);
-  glow *= 0.35 + 0.65 * depthG;                            // 越深光網越淡
-  vec3 LIGHT = vec3(0.50, 0.63, 0.60);
-  col += LIGHT * glow * 0.16;
-
-  // 斜斜落下的極淡光柱，往深處熄滅。
-  float shaft = noise(vec2(p0.x * 2.4 + p0.y * 0.9 + t * 0.01, 0.5));
-  col += vec3(0.22, 0.30, 0.30) * smoothstep(0.55, 0.95, shaft) * 0.025 * depthG;
-
-  // 懸浮微粒：稀疏、緩慢下沉、帶景深——水是有厚度的。
-  for (int L = 0; L < 2; L++) {
-    float fl = float(L);
-    float sc = mix(26.0, 14.0, fl);
-    vec2 sp = p0 * sc + vec2(0.0, t * mix(0.18, 0.32, fl));
-    vec2 cell = floor(sp);
-    vec2 fr = fract(sp) - 0.5;
-    float r = hash(cell + fl * 7.0);
-    if (r > 0.8) {
-      vec2 o = vec2(hash(cell + 1.3), hash(cell + 2.7)) - 0.5;
-      float dd = length(fr - o * 0.7);
-      float sz = mix(0.045, 0.09, fl);
-      col += vec3(0.5, 0.6, 0.6) * smoothstep(sz, 0.0, dd) * mix(0.05, 0.08, fl) * (0.4 + 0.6 * depthG);
-    }
+  // 尾流沿脊椎的後半段展開。離水面越遠，擺尾越不會牽動倒影。
+  vec2 current = vec2(0.0);
+  float wake = 0.0;
+  for (int f = 0; f < ${MAX_FISH}; f++) {
+    if (float(f) >= u_count) continue;
+    vec3 F = u_fish[f];
+    vec2 root = u_spine[f * ${M} + ${Math.round(TAIL_START * (M - 1))}];
+    // 取尾鰭中段的方向，避免末端的快速擺動讓水光跳動。
+    vec2 tail = u_spine[f * ${M} + ${Math.round(0.78 * (M - 1))}] - root;
+    vec2 axis = tail / max(length(tail), 0.0001);
+    vec2 normal = vec2(-axis.y, axis.x);
+    vec2 rel = (p - u_current[f].xy) / F.z;
+    float along = dot(rel, axis);
+    float side = dot(rel, normal);
+    float width = 0.29 + 0.39 * smoothstep(-0.7, 1.6, along);
+    float trail = u_current[f].z * exp(-0.68 * (along - 0.32) * (along - 0.32) - side * side / (width * width));
+    current += normal * side * trail * F.z;
+    wake += trail;
   }
 
-  vec3 PALE = vec3(0.78, 0.83, 0.81);                      // 魚：水下被沖淡的白
+  // 水面與水下分開：近處是雨痕，遠處是穿過水面後聚散的光。
+  vec2 tide = vec2(0.017, -0.012) * t;
+  vec2 flow = vec2(fbm(p * 2.1 + tide), fbm(p.yx * 2.6 - tide + 7.3)) - 0.47;
+  vec2 q = p + flow * 0.16 - current * 0.46;
+  q.y += 0.12 * q.x;
+  float swell = fbm(q * vec2(5.0, 9.0) + tide * 1.5);
+  vec2 wave = q * vec2(12.0, 28.0) + vec2(1.8, 3.4) * swell;
+  float chop = fbm(wave - tide * 3.1);
+  float slope = (swell - 0.47) * 0.48 + chop - 0.47;
+  float surface = smoothstep(-0.37, 0.26, p.y + flow.x * 0.28);
+  float fold = smoothstep(-0.12, 0.45, slope);
+  float reflected = fold * (0.046 * surface + 0.10 * wake);
+  vec2 pool = (p + flow * 0.07 - current * 0.23) * 4.0;
+  float c1 = fbm(pool + tide * 2.0);
+  float c2 = fbm(pool - tide.yx * 2.4 + 3.7);
+  float caustic = 1.0 - smoothstep(0.0, 0.105, abs(c1 - c2));
+  caustic *= 0.28 + 0.72 * surface;
+
+  // 倒影底下是慢一拍的暗流；同一片水波讓魚的邊緣錯開。
+  float fog = fbm(q * vec2(3.0, 4.6) - tide + 2.7);
+  float veil = smoothstep(0.15, 0.95, fog + flow.x * 0.48);
+  v = 0.019 + 0.033 * veil + 0.058 * surface * fog + caustic * (0.042 + 0.075 * veil);
+  p += vec2(chop - 0.47, slope) * vec2(0.007, 0.014) - 0.1 * current;
 #endif
 
   for (int f = 0; f < ${MAX_FISH}; f++) {
@@ -199,10 +206,14 @@ void main(){
     float bd = length(p - B.xy);
     if (bd > B.z) continue;
 
-    vec4 F = u_fish[f];
+    vec3 F = u_fish[f];
     float maxW = F.x, depth = F.y;
 #if WATER
-    float aa = px * mix(1.8, 11.0, depth);           // 深處糊得多：霧裡的景深
+    // 隔水的焦面隨暗流移動，同一尾魚的頭、身與尾可以落在不同清晰度。
+    float lens = noise((p + flow * 0.08) * vec2(8.0, 12.0) - tide * 2.1);
+    float localDepth = clamp(depth + (lens - 0.5) * 0.32 + (veil - 0.5) * 0.16, 0.04, 0.94);
+    float haze = smoothstep(0.06, 0.88, localDepth);
+    vec4 motion = u_motion[f];
 #else
     float aa = px * mix(1.2, 5.0, depth);            // 深處較糊：水的景深
 #endif
@@ -211,20 +222,10 @@ void main(){
 
     float fish = 0.0;
 #if WATER
-    // 夢裡的魚（III・創作者 2026-12-06：「形體有點抽象、靠近第一版、有點看得出來，
-    // 像在夢境裡；運動規則靠近第二版」）：只留輪廓——一團身體、一片尾，
-    // 沒有眼、鰭與鰭條。邊緣以「魚身尺寸」為單位化開而非像素，
-    // 像隔著夢看見的形狀：認得出是魚，說不出細節。游法仍是 II 的。
-    //
-    // 身體是**不彎的**蛋形（同 v1 的橢圓）：沿脊椎彎曲的身體會像蜈蚣、毛毛蟲
-    // （創作者回饋）。身體整塊隨頭轉向，只有尾鰭沿脊椎鏈擺動、落後。
-    // 形狀以「各部位覆蓋取聯集」計算，不靠最近點——換段處不留接縫。
-    float soft = maxW * mix(0.2, 0.75, depth) + aa;
+    // 散射以魚寬為尺，解析度只影響抗鋸齒。
+    float soft = maxW * mix(0.24, 1.32, haze) + px;
 
-    // ── 身體：一條平順的弧，不是一節一節的鏈 ─────────────────────────
-    // 創作者回饋：蛋形太胖、像原子彈；沿鏈彎曲又像蜈蚣。所以身體是
-    // 「細長的柳葉」（約 3:1，同 v1 的比例），沿脊椎的整體曲度彎成單一弧線，
-    // 向後漸收、與尾鰭同寬相接（沒有收腰），邊緣像墨在水裡慢慢暈動——介於虛實之間。
+    // 用一條連續曲線帶過整個身體，尾柄處順著尾鰭的方向收束。
     vec2 P0 = u_spine[f * ${M}];                       // 吻
     vec2 P1 = u_spine[f * ${M} + ${Math.round(TAIL_START * (M - 1))}];                 // 尾柄
     vec2 Pm = u_spine[f * ${M} + ${Math.round(TAIL_START * (M - 1) / 2)}];                // 身體中點：取整體曲度
@@ -235,46 +236,56 @@ void main(){
     vec2 rel = p - P1;
     float qx = dot(rel, dir) / L;                      // 0＝尾柄 → 1＝吻
     float sag = clamp(dot(Pm - P1, nrm), -0.12 * L, 0.12 * L);
-    float qy = dot(rel, nrm) - sag * 4.0 * qx * (1.0 - qx);  // 沿弧線拉直
-    float bwMax = maxW * 0.78;
-    float wRear = maxW * 0.34;                         // ＝尾鰭基部寬：身尾同寬相接
-    float w;
-    if (qx > 0.62) {
-      float e = (qx - 0.62) / 0.46;                    // 吻端圓收（到 1.08）
-      w = bwMax * sqrt(clamp(1.0 - e * e, 0.0, 1.0));
-    } else {
-      w = mix(wRear, bwMax, smoothstep(-0.05, 0.62, qx));
-    }
-    // 墨暈：邊緣以極慢的噪聲起伏（不是輪廓線，是霧的邊）。
-    w *= 1.0 + 0.1 * (noise(p * 24.0 + vec2(t * 0.15, -t * 0.11)) - 0.5);
-    float dy = abs(qy);
-    float bodyIn = smoothstep(w + soft, w - soft * 0.5, dy) * smoothstep(-0.14, 0.02, qx) * smoothstep(1.1, 1.0, qx);
-    float bthick = clamp(1.0 - dy / max(w, 1e-4), 0.0, 1.0);
-    float bodyV = mix(0.32, 0.62, pow(bthick, 0.8)) * bodyIn;
-    float bodyH = exp(-max(dy - w, 0.0) / (maxW * 2.0)) * smoothstep(-0.1, 0.1, qx) * smoothstep(1.3, 0.9, qx);
+    vec2 tailDir = normalize(P1 - u_spine[f * ${M} + ${Math.round(TAIL_START * (M - 1)) + 1}]);
+    float bend = clamp(dot(tailDir, nrm) * L - 4.0 * sag, -0.32 * L, 0.32 * L);
+    float arch = 4.0 * sag + bend * (1.0 - 2.0 * qx);
+    float qy = dot(rel, nrm) - arch * qx * (1.0 - qx);
+    // 肩到尾柄連續漸收。用圓滑的厚度分布代替中線的尖峰，
+    // 亮部隨側傾偏移，水越深，背脊和邊緣越難分辨。
+    float bwMax = maxW * 0.8;
+    float shoulder = motion.z;
+    float rear = smoothstep(-0.04, shoulder, qx);
+    float bow = max(qx - shoulder, 0.0) / (1.07 - shoulder);
+    float w = mix(0.34 * maxW, bwMax, rear);
+    float spread = w + soft * 0.33;
+    float sideDist = qy / spread;
+    float radius = length(vec2(sideDist, bow));
+    float blur = min(1.15, soft / spread);
+    float root = smoothstep(-0.18 - 0.12 * haze, -0.02, qx);
+    float bodyIn = (1.0 - smoothstep(1.0 - blur, 1.0 + 0.62 * blur, radius)) * root;
+    float lean = (0.19 * motion.x + 0.17 * slope) * rear;
+    float flesh = exp(-1.34 * (sideDist - lean) * (sideDist - lean) - 0.92 * bow * bow);
+    float bodyV = (0.24 + 0.37 * flesh) * bodyIn;
+    float bodyH = exp(-0.32 * radius * radius) * root;
 
     // ── 尾：沿脊椎鏈（尾柄之後）的 v1 燕尾 ──────────────────────────
     // 尾段內取最近點（尾的彎度和緩，不會出接縫）；身與尾之間才取聯集。
-    float td = 1e9, ts = 0.0;
+    float td = 1e9, ts = 0.0, across = 0.0;
     for (int j = ${Math.round(TAIL_START * (M - 1))}; j < ${M - 1}; j++) {
       vec2 a = u_spine[f * ${M} + j];
       vec2 b = u_spine[f * ${M} + j + 1];
       vec2 pa = p - a, ba = b - a;
       float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-8), 0.0, 1.0);
       float d = length(pa - ba * h);
-      if (d < td) { td = d; ts = (float(j) + h) / ${(M - 1).toFixed(1)}; }
+      if (d < td) {
+        td = d;
+        ts = (float(j) + h) / ${(M - 1).toFixed(1)};
+        across = dot(pa, vec2(-ba.y, ba.x)) / max(length(ba), 1e-5);
+      }
     }
     float u = clamp((ts - TAIL_START) / (1.0 - TAIL_START), 0.0, 1.0);
-    float tw = maxW * (0.34 + 1.25 * pow(u, 0.8));
+    float tw = maxW * (0.34 + motion.w * smoothstep(0.0, 0.95, u));
     float yn = td / max(tw, 1e-4);
     float st = soft + tw * 0.25 * u;
-    float tIn = smoothstep(tw + st, tw - st * 0.5, td);
-    float fork = 0.28 * exp(-yn * yn / 0.14) * smoothstep(0.35, 0.8, u);
-    float fade = 1.0 - smoothstep(0.55, 1.05, u + fork);
-    float tailV = mix(0.32, 0.58, pow(clamp(1.0 - yn, 0.0, 1.0), 0.8)) * mix(1.0, 0.75, smoothstep(0.0, 0.5, u)) * tIn * fade;
+    float tIn = 1.0 - smoothstep(tw - 0.67 * st, tw + st, td);
+    float silk = sin(across / tw * 21.0 + u * 3.0);
+    float fork = (0.24 + 0.22 * (motion.w - 0.9)) * exp(-yn * yn / 0.17) * smoothstep(0.32, 0.8, u);
+    float fade = 1.0 - smoothstep(0.61, 1.04, u + fork + 0.035 * silk);
+    float tailV = (0.24 + 0.36 * exp(-1.34 * yn * yn)) * (1.0 - 0.3 * smoothstep(0.0, 0.55, u)) * tIn * fade;
     float tailH = exp(-max(td - tw, 0.0) / (maxW * 2.0)) * (1.0 - smoothstep(0.0, 0.7, u));
 
-    fish = max(bodyV, tailV);
+    tailV *= 1.0 + 0.13 * silk * smoothstep(0.15, 0.7, u) * (1.0 - haze);
+    fish = mix(tailV, bodyV, smoothstep(-0.08, 0.08, qx) * (1.0 - smoothstep(0.05, 0.3, u)));
     halo = max(bodyH, tailH);
 
     // ── 胸鰭：一對半透明的小扇，從身體前段斜向後伸、緩慢划水 ─────────
@@ -290,7 +301,7 @@ void main(){
       float e = length(vec2((q.x - 0.45 * l) / (0.55 * l), q.y / ry)) - 1.0;
       float fs = min((soft * 0.6) / ry, 0.9);
       float finIn = smoothstep(fs, -fs * 0.5, e);
-      float finV = 0.3 * (1.0 - 0.6 * smoothstep(0.3, 1.0, x)) * finIn;
+      float finV = 0.28 * (1.0 - 0.62 * haze) * (1.0 - 0.6 * smoothstep(0.3, 1.0, x)) * finIn;
       fish = max(fish, finV);
     }
     halo *= smoothstep(B.z, B.z * 0.7, bd);          // 包圍圓邊緣淡出，不留弧線
@@ -364,28 +375,49 @@ void main(){
 #endif
 
 #if WATER
-    float haze = mix(0.12, 0.82, depth);             // 水把深處的魚吞進水色
-    vec3 fc = mix(PALE, LIFT * 1.6, haze);
-    fc += LIGHT * glow * 0.45 * (1.0 - haze);         // 光網在魚身上晃：濕的反光
-    col = mix(col, fc, clamp(fish * (1.0 - haze * 0.85), 0.0, 1.0));
-    col += fc * halo * 0.05 * (1.0 - haze);
+    // 平時只留漫射光，讓魚身和水底共用同一道折光。
+    float nearWater = 1.0 - localDepth;
+    float light = smoothstep(0.17, 0.78, 0.65 * swell + 0.22 * fold + 0.3 * caustic);
+    float density = (0.18 + 0.82 * nearWater) * (0.74 + 0.26 * veil);
+    float diffuse = 0.54 + 0.36 * light + 0.11 * (1.0 - haze);
+    v = screenB(v, density * (fish * diffuse + halo * (0.024 + 0.052 * fold)));
+
+    // 俯視下的鏡面反射：將半向量投到魚背的切線與側向。
+    // 只有弧面法線吻合的窄段會亮；波的斜率讓光沿著魚側移動。
+    if (motion.y > 0.0 && bodyIn > 0.0) {
+      vec2 H = vec2(${HALF_X}, ${HALF_Y});
+      vec2 halfLocal = vec2(dot(dir, H), dot(nrm, H));
+      float side = qy / bwMax;
+      vec2 normal = vec2(0.62 * (qx - 0.58), 0.82 * side + 0.22 * motion.x);
+      float tangent = arch * (1.0 - 2.0 * qx) - 2.0 * bend * qx * (1.0 - qx);
+      normal.x -= tangent / L * normal.y;
+      vec2 delta = normal - halfLocal + vec2(swell - 0.47, slope) * vec2(0.14, 0.26);
+      vec2 skin = vec2(qx * 24.0 - side * side, side * 6.0 + qx * 2.0);
+      float scale = noise(skin);
+      delta.y += (scale - 0.5) * 0.13;
+      // 先有一小片透亮的灰，迎光面足夠時才讀得到鱗片。深水只留柔光。
+      float spreadLight = exp(-dot(delta * delta, vec2(10.0, 13.0)));
+      float silver = exp(-dot(delta * delta, vec2(42.0, 46.0)));
+      float incident = motion.y * nearWater * bodyIn * (0.72 + 0.38 * light);
+      float facets = smoothstep(0.28, 0.8, scale);
+      float exposure = incident * (0.42 * spreadLight + silver * (0.28 + facets) * (1.0 - haze));
+      v = screenB(v, exposure / (1.0 + exposure));
+    }
 #else
     v = screenB(v, fish * dim);
 #endif
   }
 
 #if WATER
-  // 光在最上面：光網也在魚背上晃——魚是在水裡，不是貼在水上（濕的關鍵）。
-  col += LIGHT * glow * 0.05;
-  col += vec3(0.5, 0.6, 0.6) * ring * 0.6;
-  // 雨的漣漪在最上層（水面在魚之上）：迎光的一側微亮、背光的一側微暗，加一線細細的波峰。
-  float rainShade = dot(rain.xy, vec2(-0.42, 0.91));
-  col += vec3(0.46, 0.56, 0.55) * (rainShade * 0.045 + rain.z * 0.085);
-  // 四周沉入更深的水（不是暗角裝飾，是視野邊緣的深度）。
-  col *= 1.0 - 0.32 * smoothstep(0.35, 1.05, length(p0 * vec2(0.75, 1.0)));
-  // 下潛：捲動時沉回暗房的黑（與頁面底色銜接，不留接縫）。
-  vec3 GALLERY = vec3(0.063, 0.067, 0.063);
-  gl_FragColor = vec4(mix(GALLERY, col, u_bright), 1.0);
+  // 高光保留暗紋，不把整片水面沖白。
+  v = screenB(v, reflected);
+  float rainSlope = dot(rain.xy, vec2(-0.48, 0.88));
+  float rainLight = (0.21 + 0.79 * surface) * (0.76 + 0.48 * fold);
+  v += ring + rainLight * (0.079 * rain.z + 0.027 * rainSlope);
+  float grain = hash(gl_FragCoord.xy + mod(floor(t * 9.0), 64.0)) - 0.5;
+  v += grain * (0.012 + 0.048 * sqrt(max(0.0, v)));
+  vec3 gallery = vec3(12.0, 12.0, 11.0) / 255.0;
+  gl_FragColor = vec4(mix(gallery, vec3(v), u_bright), 1.0);
 #else
   v = screenB(v, ring);
   v *= u_bright;
@@ -421,14 +453,20 @@ interface Fish {
   x: number;
   y: number;
   heading: number;
+  bank: number;
+  reflecting: boolean;
+  exposure: number;
+  glint: number;
+  alignment: number;
   target: number;
   speed: number;
   bodyLen: number;
   maxW: number;
   depth: number;
-  depthBase: number; // 水體模式：在霧裡緩慢浮沉的中心深度
-  depthPhase: number;
-  depthRate: number;
+  depthRandom: () => number;
+  pitchResponse: number;
+  pitch: number;
+  targetPitch: number;
   // 性格
   cruise: number; // 爆發強度
   restMin: number; // 滑行最短秒數
@@ -439,6 +477,11 @@ interface Fish {
   restT: number; // 距下一次擺尾
   beat: number; // 擺尾相位
   amp: number; // 擺尾幅度（平滑）
+  drive: number;
+  yaw: number;
+  wakeX: number;
+  wakeY: number;
+  wake: number;
   paddle: number; // 胸鰭划動相位
   chain: { x: number; y: number }[];
 }
@@ -464,19 +507,31 @@ function createFish(rnd: () => number, i: number, aspect: number, scale = 1): Fi
     x,
     y,
     heading,
+    bank: 0,
+    reflecting: false,
+    exposure: 0,
+    glint: 0,
+    alignment: 1,
     target: heading,
     speed: 0.03,
     bodyLen,
     maxW: bodyLen * 0.21,
     depth,
-    depthBase: depth,
-    depthPhase: rnd() * 6.28,
-    depthRate: (2 * Math.PI) / (38 + rnd() * 30), // 一次浮沉約 38–68 秒
+    // 浮沉沿用原本兩次抽樣，之後各自取亂數，不消耗漫遊的序列。
+    depthRandom: mulberry32(Math.floor(rnd() * 0x100000000)),
+    pitchResponse: 1.1 + rnd() * 0.8,
+    pitch: 0,
+    targetPitch: 0,
     ...persona,
     thrustT: 0,
     restT: rnd() * 1.5,
     beat: rnd() * 6.28,
     amp: 0.3,
+    drive: 0,
+    yaw: 0,
+    wakeX: x,
+    wakeY: y,
+    wake: 0,
     paddle: rnd() * 6.28,
     chain,
   };
@@ -531,6 +586,8 @@ export function mountPond(host: HTMLElement, ctx: SketchContext, water: boolean)
     const uCount = U('u_count');
     const uSpine = U('u_spine[0]');
     const uFish = U('u_fish[0]');
+    const uMotion = U('u_motion[0]');
+    const uCurrent = U('u_current[0]');
     const uBound = U('u_bound[0]');
     const uFins = U('u_fins[0]');
     const uEyes = U('u_eyes[0]');
@@ -543,13 +600,16 @@ export function mountPond(host: HTMLElement, ctx: SketchContext, water: boolean)
     const textBand = typeof ctx.params.textBand === 'number' ? Math.min(Math.max(ctx.params.textBand, 0), 0.5) : 0;
     const wanted = typeof ctx.params.fish === 'number' ? ctx.params.fish : ctx.mobile ? 2 : 3;
     const count = Math.max(1, Math.min(MAX_FISH, Math.round(wanted)));
-    // 水體模式本身是朦朧的：不需要視網膜解析度，降解析換省電（魚緣本就化開）。
-    const dpr = water ? Math.min(ctx.dpr, ctx.mobile ? 1.25 : 1.5) : Math.min(ctx.dpr, 2);
+    // 水面每個像素都要算折射；大螢幕限制在約 1080p。
+    const maxDpr = water ? Math.min(ctx.dpr, ctx.mobile ? 1.25 : 1.5) : Math.min(ctx.dpr, 2);
 
     let aspect = 1;
     function resize() {
-      const w = Math.max(1, Math.round(host.clientWidth * dpr));
-      const h = Math.max(1, Math.round(host.clientHeight * dpr));
+      const { clientWidth, clientHeight } = host;
+      const area = Math.max(1, clientWidth * clientHeight);
+      const dpr = water ? Math.min(maxDpr, Math.sqrt(2_073_600 / area)) : maxDpr;
+      const w = Math.max(1, Math.round(clientWidth * dpr));
+      const h = Math.max(1, Math.round(clientHeight * dpr));
       aspect = w / h;
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
@@ -558,23 +618,70 @@ export function mountPond(host: HTMLElement, ctx: SketchContext, water: boolean)
       }
     }
     resize();
-    const ro = new ResizeObserver(resize);
-    ro.observe(host);
 
     const rnd = mulberry32(seed);
     // 手機直幅：魚身以畫面高為尺會顯得太大，縮至八成。
     const fishes = Array.from({ length: count }, (_, i) => createFish(rnd, i, aspect, ctx.mobile ? 0.8 : 1));
+    // 沿用原本的隨機序列與游法；體態和浮沉不另外抽取漫遊用的亂數。
+    const forms = [
+      { width: 0.194, shoulder: 0.68, fan: 1.35, train: 1.12, stroke: 0.93 },
+      { width: 0.231, shoulder: 0.57, fan: 0.93, train: 0.86, stroke: 1.07 },
+      { width: 0.173, shoulder: 0.61, fan: 1.18, train: 1.02, stroke: 1.0 },
+    ];
+    if (water) {
+      fishes.forEach((f, i) => {
+        f.maxW = f.bodyLen * forms[i].width;
+        f.depth = Math.max(0.1, f.depth);
+        // 在可游區內起步，保留首頁原本的文字帶。
+        const lift = Math.min(textBand * 0.85, 0.4 - f.y);
+        f.y += lift;
+        f.wakeY += lift;
+        for (const point of f.chain) point.y += lift;
+      });
+    }
     (window as any).__pondIIFish = fishes; // 驗證用：可讀魚的位置與狀態
+
+    // 每次發力可以沿原水層滑行，也可以延續或改變俯仰。接近水面與池底時逐漸回平。
+    function choosePitch(f: Fish) {
+      const impulse = f.depthRandom() * 2 - 1;
+      const bias = 1.5 * (0.405 - f.depth);
+      f.targetPitch = Math.abs(impulse) < 0.25 ? 0 : Math.max(-1, Math.min(1, 0.32 * f.pitch + impulse + bias));
+    }
+
+    function advanceDepth(f: Fish, dt: number, distance: number) {
+      const response = f.pitchResponse * (0.45 + f.amp);
+      f.pitch += (f.targetPitch - f.pitch) * (1 - Math.exp(-response * dt));
+      const room = f.pitch > 0 ? 0.81 - f.depth : f.depth - 0.06;
+      const travel = distance * (1 - 0.32 * Math.abs(f.bank));
+      f.depth += f.pitch * travel * 1.26 * Math.min(1, room / 0.18);
+    }
+
+    // 每次進入迎光區只給一次機會。由身體朝向與側傾決定能接到多少光，
+    // 短暫擦過只會微亮；兩段阻尼讓起落都沒有突角。
+    let nextGlint = 3;
+    function updateReflection(f: Fish, dt: number) {
+      const root = f.chain[Math.round(TAIL_START * (N - 1))];
+      const dx = f.x - root.x;
+      const dy = f.y - root.y;
+      const previous = f.alignment;
+      f.alignment = Math.abs(dx * HALF_X + dy * HALF_Y) /
+        (Math.max(Math.hypot(dx, dy), 1e-5) * Math.hypot(HALF_X, HALF_Y));
+      if (previous >= 0.65 && f.alignment < 0.65 && simTime >= nextGlint &&
+          f.depth < 0.54 && Math.abs(f.bank) > 0.11) {
+        f.reflecting = true;
+      }
+      if (f.alignment > 0.68 || Math.abs(f.bank) < 0.045 || f.depth > 0.61) f.reflecting = false;
+      if (f.reflecting) nextGlint = simTime + 5;
+      const incidence = Math.max(0, 1 - (f.alignment / 0.65) ** 2);
+      const light = f.reflecting ? incidence * (0.35 + 1.45 * Math.abs(f.bank)) : 0;
+      f.exposure += (light - f.exposure) * (1 - Math.exp(-dt * 3.1));
+      const response = f.exposure > f.glint ? 3.6 : 1.95;
+      f.glint += (f.exposure - f.glint) * (1 - Math.exp(-dt * response));
+      if (!f.reflecting && f.glint < 0.003) f.glint = 0;
+    }
 
     // ── 行為模擬 ──────────────────────────────────────────────────────
     function step(dt: number) {
-      if (water) {
-        // 浮上、沉下：在霧裡出沒，深度決定被水色吞沒多少。
-        for (const f of fishes) {
-          const d = f.depthBase + 0.3 * Math.sin(simTime * f.depthRate + f.depthPhase);
-          f.depth = Math.min(0.95, Math.max(0.02, d));
-        }
-      }
       const xMax = aspect / 2 - 0.1;
       const yMax = 0.5 - 0.1;
       const yMin = -0.5 + 0.1 + textBand; // 底部文字帶之上
@@ -584,53 +691,108 @@ export function mountPond(host: HTMLElement, ctx: SketchContext, water: boolean)
         // 節奏：擺尾加速 → 滑行減速。
         if (f.thrustT > 0) {
           f.thrustT -= dt;
-          f.speed += f.cruise * 1.6 * dt;
+          if (!water) f.speed += f.cruise * 1.6 * dt;
         } else {
           f.restT -= dt;
           if (f.restT <= 0) {
             f.thrustT = 0.35 + rnd() * 0.45;
             f.restT = f.restMin + rnd() * (f.restMax - f.restMin);
             f.target = f.heading + (rnd() - 0.5) * 2 * f.wander;
+            if (water) {
+              choosePitch(f);
+              // 有些划水後只漂著，留一段比較長的停頓。
+              if (f.restT > f.restMax * 0.91) f.restT += 2.8;
+            }
           }
         }
-        f.speed -= f.speed * 0.85 * dt; // 水的阻力：滑行逐漸慢下
-        f.speed = Math.max(f.speed, 0.008); // 幾乎靜止時仍有一點漂
+        if (water) {
+          const stroke = f.thrustT > 0 ? 1 : 0;
+          f.drive += (stroke - f.drive) * (1 - Math.exp(-dt * (stroke ? 7 : 5)));
+          f.speed += f.cruise * 1.48 * f.drive * dt;
+        }
+        f.speed -= f.speed * 0.85 * dt;
+        f.speed = Math.max(f.speed, water ? 0.0015 : 0.008);
 
         // 轉向：漫遊目標＋邊界＋彼此分離，以向量合成。
         let sx = Math.cos(f.target);
         let sy = Math.sin(f.target);
-        const ex = Math.abs(f.x) - (xMax - 0.12);
-        const ey = Math.abs(f.y - yMid) - (yHalf - 0.12);
-        if (ex > 0) sx -= Math.sign(f.x) * ex * 14;
-        if (ey > 0) sy -= Math.sign(f.y - yMid) * ey * 14;
+        // 先看向滑行將抵達的位置。窄屏縮短預看距離，以免在中央來回修正。
+        const ahead = water ? Math.min(f.speed * 0.9 + 0.014, 0.145) : 0;
+        const tx = f.x + Math.cos(f.heading) * ahead;
+        const ty = f.y - yMid + Math.sin(f.heading) * ahead;
+        const ex = Math.abs(tx) - (xMax - (water ? Math.min(xMax * 0.52, 0.12) : 0.12));
+        const ey = Math.abs(ty) - (yHalf - 0.12);
+        if (ex > 0) sx -= Math.sign(tx) * ex * 14;
+        if (ey > 0) sy -= Math.sign(ty) * ey * 14;
         for (const o of fishes) {
           if (o === f) continue;
           const dx = f.x - o.x;
           const dy = f.y - o.y;
-          const d = Math.hypot(dx, dy);
+          // 同一水層才側身相讓；相距較深時可以交疊，不強迫同步轉向。
+          const dz = water ? (f.depth - o.depth) * 0.55 : 0;
+          const d = Math.hypot(dx, dy, dz);
           if (d < 0.18 && d > 1e-4) {
-            const k = (0.18 - d) * 6;
+            const k = (0.18 - d) * (water ? 7.5 : 6);
             sx += (dx / d) * k;
             sy += (dy / d) * k;
           }
+          if (water && d < 0.26 && d > 1e-4) {
+            // 預看短短一段滑行。相向時提前偏轉，平行或遠離時不拉扯。
+            const vx = Math.cos(f.heading) * f.speed - Math.cos(o.heading) * o.speed;
+            const vy = Math.sin(f.heading) * f.speed - Math.sin(o.heading) * o.speed;
+            const approach = Math.max(0, -(vx * dx + vy * dy) / d);
+            const pass = Math.tanh((dy * Math.cos(f.heading) - dx * Math.sin(f.heading)) / 0.04);
+            const yieldTurn = pass * Math.min(1, approach * 5) * (0.26 - d) * 3;
+            sx -= Math.sin(f.heading) * yieldTurn;
+            sy += Math.cos(f.heading) * yieldTurn;
+          }
         }
         const desired = Math.atan2(sy, sx);
-        if (ex > 0 || ey > 0) f.target = desired;
-        const turnRate = f.thrustT > 0 ? 1.4 : 0.45; // 擺尾時才轉得動
+        if (ex > 0 || ey > 0) {
+          f.target = water ? f.target + wrapAngle(desired - f.target) * (1 - Math.exp(-dt * 3)) : desired;
+        }
+        const turnRate = f.thrustT > 0 ? 1.4 : 0.45;
         const diff = wrapAngle(desired - f.heading);
-        f.heading += Math.max(-turnRate * dt, Math.min(turnRate * dt, diff));
+        let turn = Math.max(-turnRate * dt, Math.min(turnRate * dt, diff));
+        if (water) {
+          // 用角速度帶動身體。放鬆時仍能緩慢偏頭，急彎時先卸去一點前進力。
+          const steering = Math.min(1, f.drive * 0.65 + f.speed * 4.2 + 4 * Math.max(0, ex, ey));
+          const yaw = (0.24 + steering * 1.42) * Math.tanh(diff * 1.8);
+          f.yaw += (yaw - f.yaw) * (1 - Math.exp(-dt * 5.6));
+          turn = f.yaw * dt;
+          f.speed *= Math.exp(-dt * (0.15 * f.yaw ** 2 + 5 * Math.max(0, ex, ey)));
+        }
+        f.heading += turn;
+        // 側傾比轉向慢半拍，回正更緩，讓銀光在滑行初段才退去。
+        const bank = turn / (1.4 * Math.max(dt, 1e-5));
+        const response = Math.abs(bank) > Math.abs(f.bank) ? 6 : 2.4;
+        f.bank += (bank - f.bank) * (1 - Math.exp(-dt * response));
 
-        f.x += Math.cos(f.heading) * f.speed * dt;
-        f.y += Math.sin(f.heading) * f.speed * dt;
+        const oldX = f.x, oldY = f.y;
+        const dx = Math.cos(f.heading) * f.speed * dt;
+        const dy = Math.sin(f.heading) * f.speed * dt;
+        // 靠近邊緣只衰減朝外的分量，轉回池內時自然恢復。
+        const roomX = xMax - Math.sign(dx) * f.x;
+        const roomY = yHalf - Math.sign(dy) * (f.y - yMid);
+        f.x += dx * (water ? Math.tanh(Math.max(0, roomX) / 0.067) : 1);
+        f.y += dy * (water ? Math.tanh(Math.max(0, roomY) / 0.067) : 1);
         f.x = Math.max(-xMax, Math.min(xMax, f.x));
         f.y = Math.max(yMin, Math.min(yMax, f.y));
+        if (water) advanceDepth(f, dt, Math.hypot(f.x - oldX, f.y - oldY));
 
         // 擺尾：加速時快而大，滑行時慢而小。
         const thrusting = f.thrustT > 0;
-        const targetAmp = thrusting ? 1 : 0.22;
-        f.amp += (targetAmp - f.amp) * Math.min(1, dt * (thrusting ? 6 : 1.5));
-        f.beat += dt * 2 * Math.PI * (thrusting ? 3.0 : 1.0);
-        f.paddle += dt * 2 * Math.PI * 1.3;
+        if (water) {
+          const targetAmp = 0.08 + 0.78 * f.drive + 0.11 * Math.abs(f.bank);
+          f.amp += (targetAmp - f.amp) * (1 - Math.exp(-dt * (targetAmp > f.amp ? 9 : 2.3)));
+          f.beat += dt * 2 * Math.PI * (0.29 + 1.68 * f.drive + 2.6 * f.speed);
+          f.paddle += dt * 2 * Math.PI * (0.40 + f.drive * 0.56 + 0.12 * Math.sin(f.beat * 0.23));
+        } else {
+          const targetAmp = thrusting ? 1 : 0.22;
+          f.amp += (targetAmp - f.amp) * Math.min(1, dt * (thrusting ? 6 : 1.5));
+          f.beat += dt * 2 * Math.PI * (thrusting ? 3.0 : 1.0);
+          f.paddle += dt * 2 * Math.PI * 1.3;
+        }
 
         // 脊椎鏈：跟隨頭的路徑（尾巴因此落後於身體＝長裙尾的二次運動），
         // 並限制相鄰節的彎折——身體硬、尾鰭軟。
@@ -649,12 +811,23 @@ export function mountPond(host: HTMLElement, ctx: SketchContext, water: boolean)
           b.y = a.y + Math.sin(ang) * seg;
           prevAng = ang;
         }
+        if (water) {
+          const root = f.chain[Math.round(TAIL_START * (N - 1))];
+          const follow = 1 - Math.exp(-dt * 3.5);
+          f.wakeX += (root.x - f.wakeX) * follow;
+          f.wakeY += (root.y - f.wakeY) * follow;
+          const push = (1 - f.depth) ** 2 * (0.14 + 0.44 * f.amp + 0.42 * Math.min(f.speed / 0.15, 1));
+          f.wake += (push - f.wake) * (1 - Math.exp(-dt * (push > f.wake ? 4 : 1.6)));
+          if (!ctx.reducedMotion) updateReflection(f, dt);
+        }
       }
     }
 
     // ── 打包 uniform ─────────────────────────────────────────────────
     const spine = new Float32Array(MAX_FISH * M * 2);
-    const fishU = new Float32Array(MAX_FISH * 4);
+    const fishU = new Float32Array(MAX_FISH * 3);
+    const current = new Float32Array(MAX_FISH * 3);
+    const motion = new Float32Array(MAX_FISH * 4);
     const bound = new Float32Array(MAX_FISH * 3);
     const fins = new Float32Array(MAX_FISH * FIN_SLOTS * 4);
     const eyes = new Float32Array(MAX_FISH * 4);
@@ -688,8 +861,10 @@ export function mountPond(host: HTMLElement, ctx: SketchContext, water: boolean)
           const tl = Math.hypot(tx, ty) || 1;
           tx /= tl;
           ty /= tl;
-          const off = f.amp * f.bodyLen * 0.11 * Math.pow(s, 1.6) * Math.sin(f.beat - s * 5.5);
-          pts.push({ x: a.x - ty * off, y: a.y + tx * off });
+          const stroke = water ? forms[i].stroke : 1;
+          const off = f.amp * f.bodyLen * 0.11 * stroke * Math.pow(s, 1.6) * Math.sin(f.beat - s * 5.5);
+          const train = water ? (forms[i].train - 1) * Math.max(0, s - TAIL_START) * f.bodyLen / TAIL_START : 0;
+          pts.push({ x: a.x - ty * off + tx * train, y: a.y + tx * off + ty * train });
           spine[(i * M + k) * 2] = pts[k].x;
           spine[(i * M + k) * 2 + 1] = pts[k].y;
         }
@@ -707,14 +882,17 @@ export function mountPond(host: HTMLElement, ctx: SketchContext, water: boolean)
           return { x: a.x + (b.x - a.x) * h, y: a.y + (b.y - a.y) * h, fx: dx / l, fy: dy / l };
         };
 
-        fishU.set([f.maxW, f.depth, f.bodyLen, 0], i * 4);
+        fishU.set([f.maxW, f.depth, f.bodyLen], i * 3);
+        current.set([f.wakeX, f.wakeY, f.wake], i * 3);
+        motion.set([f.bank, f.glint, forms[i].shoulder, forms[i].fan], i * 4);
 
         const mid = at(0.5);
         bound.set([mid.x, mid.y, (f.bodyLen / TAIL_START) * 0.62 + f.maxW * 2.2], i * 3);
 
         // 鰭：胸鰭划動（慢游時划得更多＝懸停的姿態），腹鰭較小較靜。
         const slow = 1 - Math.min(1, f.speed / 0.12);
-        const paddle = Math.sin(f.paddle) * (0.12 + 0.3 * slow);
+        const reach = water ? 0.11 + 0.15 * slow + 0.06 * Math.abs(f.bank) : 0.12 + 0.3 * slow;
+        const paddle = Math.sin(f.paddle) * reach;
         const finDefs = [
           { s: 0.11, side: 1, base: 2.05, len: 0.3, osc: paddle },
           { s: 0.11, side: -1, base: 2.05, len: 0.3, osc: -paddle },
@@ -728,7 +906,7 @@ export function mountPond(host: HTMLElement, ctx: SketchContext, water: boolean)
           const nx = -P.fy * d.side;
           const ny = P.fx * d.side;
           const heading = Math.atan2(P.fy, P.fx);
-          const ang = heading + d.side * (d.base + d.osc);
+          const ang = heading + d.side * (d.base + (water ? d.side * d.osc : d.osc));
           fins.set([P.x + nx * w, P.y + ny * w, ang, f.bodyLen * d.len], (i * FIN_SLOTS + k) * 4);
         });
 
@@ -759,6 +937,7 @@ export function mountPond(host: HTMLElement, ctx: SketchContext, water: boolean)
         if (d < 0.32) {
           f.target = Math.atan2(dy, dx);
           f.thrustT = 0.5 + (0.32 - d) * 2;
+          if (water) choosePitch(f);
           f.restT = 1.5 + rnd() * 2;
         }
       }
@@ -774,7 +953,11 @@ export function mountPond(host: HTMLElement, ctx: SketchContext, water: boolean)
       gl!.uniform1f(uRain, rainOn);
       gl!.uniform1f(uCount, count);
       gl!.uniform2fv(uSpine, spine);
-      gl!.uniform4fv(uFish, fishU);
+      gl!.uniform3fv(uFish, fishU);
+      if (water) {
+        gl!.uniform4fv(uMotion, motion);
+        gl!.uniform3fv(uCurrent, current);
+      }
       gl!.uniform3fv(uBound, bound);
       gl!.uniform4fv(uFins, fins);
       gl!.uniform2fv(uEyes, eyes);
@@ -782,20 +965,29 @@ export function mountPond(host: HTMLElement, ctx: SketchContext, water: boolean)
       gl!.drawArrays(gl!.TRIANGLES, 0, 3);
     }
 
-    // reduced-motion：先以固定步長模擬一段時間，凍結成一張構圖完整的投影。
-    if (ctx.reducedMotion) {
-      for (let k = 0; k < 24 * 30; k++) {
-        step(1 / 30);
-        simTime += 1 / 30;
+    // III 的靜態投影停在開場；II 沿用原本第 24 秒的構圖。
+    const warmup = ctx.reducedMotion && !water ? 24 : 3;
+    for (let k = 0; k < warmup * 30; k++) {
+      step(1 / 30);
+      simTime += 1 / 30;
+    }
+    if (ctx.reducedMotion) draw();
+
+    // 調整 canvas 大小會清空畫面。靜態投影用相同的時間重畫，不啟動動畫。
+    const ro = new ResizeObserver(() => {
+      const previousAspect = aspect;
+      resize();
+      if (!ctx.reducedMotion) return;
+      // 橫直切換時只平移，不拉伸魚身。
+      for (const f of fishes) {
+        const dx = f.x * (aspect / previousAspect - 1);
+        f.x += dx;
+        f.wakeX += dx;
+        for (const point of f.chain) point.x += dx;
       }
       draw();
-    } else {
-      // 開場先游一小段，避免第一幀所有魚都是筆直的。
-      for (let k = 0; k < 90; k++) {
-        step(1 / 30);
-        simTime += 1 / 30;
-      }
-    }
+    });
+    ro.observe(host);
 
     let raf = 0;
     let running = false;
