@@ -34,7 +34,13 @@ const newestSlug = [...works].sort(
     {/* 《金魚塘 III》深水：II 的魚與游法，沉進 v1 的水——朦朧、潮濕、安靜。
         捲動時沉回暗房的黑（dissolve）；底部 30% 是文字帶，魚不游進去。
         I（goldfish-pond）、II（goldfish-pond-ii）退為館藏，並陳於 /lab/goldfish（v8 移除 R3F light-field）。 */}
-    <Sketch sketchId="goldfish-pond-iii" variant="hero" params={{ dissolve: true, textBand: 0.3 }} />
+    <Sketch
+      sketchId="goldfish-pond-iii"
+      variant="hero"
+      alt="金魚塘 III：黑白的水面倒影間，魚的輪廓隨波光浮現。"
+      persist={false}
+      params={{ dissolve: true, textBand: 0.3, seed: 205 }}
+    />
     <div class="hero__caption">
       <h1 class="hero__title">潮濕的質地</h1>
       <p class="hero__sub">
